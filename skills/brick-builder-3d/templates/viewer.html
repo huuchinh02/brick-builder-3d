@@ -1,0 +1,4593 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Brick Builder 3D</title>
+<style>
+:root {
+--bg: #f1f5f9;
+--panel: #ffffff;
+--panel-2: #f8fafc;
+--border: #cbd5e1;
+--text: #0f172a;
+--muted: #475569;
+--accent: #0284c7;
+--accent-2: #16a34a;
+--warn: #d97706;
+--danger: #dc2626;
+--radius: 14px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+margin: 0; padding: 0;
+background: var(--bg); color: var(--text);
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+font-size: 14px; line-height: 1.4;
+overflow-x: hidden;
+}
+.app {
+max-width: 680px; margin: 0 auto;
+padding: 10px 10px 28px;
+display: flex; flex-direction: column; gap: 10px;
+overflow-x: hidden;
+}
+.header {
+display: flex; align-items: center; justify-content: space-between; gap: 8px;
+flex-wrap: wrap;
+padding: 2px 2px 0;
+}
+.header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.title-wrap { min-width: 0; flex: 1 1 180px; }
+.title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.title-wrap h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.2px; color: var(--text); }
+.ver-badge {
+font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+background: #e2e8f0; color: #334155; border: 1px solid var(--border);
+white-space: nowrap; flex-shrink: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ver-footer {
+margin-top: 8px; font-size: 11px; color: var(--muted); text-align: right;
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.title-wrap p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.status-pill {
+font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
+white-space: nowrap; flex-shrink: 0;
+background: rgba(22,163,74,.12); color: #15803d; border: 1px solid rgba(22,163,74,.35);
+}
+.status-pill.warn { background: rgba(217,119,6,.12); color: #b45309; border-color: rgba(217,119,6,.38); }
+.status-pill.err { background: rgba(220,38,38,.12); color: #b91c1c; border-color: rgba(220,38,38,.38); }
+.quick-json-btn {
+border: 1px solid var(--accent); background: #e0f2fe; color: #0369a1;
+font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+cursor: pointer; white-space: nowrap;
+box-shadow: 0 1px 2px rgba(2,132,199,.12);
+}
+.quick-json-btn.on { background: var(--accent); color: #ffffff; }
+.quick-drawer {
+display: none; flex-direction: column; gap: 8px;
+min-width: 0; overflow: hidden;
+background: var(--panel); border: 1.5px solid var(--accent); border-radius: var(--radius); padding: 11px;
+box-shadow: 0 4px 14px rgba(2,132,199,.12);
+}
+.quick-drawer.open { display: flex; }
+.quick-drawer textarea {
+width: 100%; min-height: 116px; background: #f8fafc; color: var(--text);
+border: 1px solid var(--border); border-radius: 10px; padding: 8px 9px;
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px;
+resize: vertical;
+}
+.error-card {
+display: none; flex-direction: column; gap: 9px;
+min-width: 0; overflow: hidden;
+background: #fef2f2; border: 1.5px solid #dc2626; border-radius: var(--radius); padding: 14px;
+box-shadow: 0 4px 14px rgba(220,38,38,.10);
+}
+.error-card.open { display: flex; }
+.error-card h2 { margin: 0; font-size: 15px; font-weight: 800; color: #b91c1c; }
+.error-card p { margin: 0; font-size: 12.5px; color: #7f1d1d; line-height: 1.45; }
+.error-card textarea {
+width: 100%; min-height: 190px; background: #ffffff; color: var(--text);
+border: 1px solid #fca5a5; border-radius: 10px; padding: 9px 10px;
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; line-height: 1.45;
+resize: vertical;
+}
+.level-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.level-strip::-webkit-scrollbar { display: none; }
+.level-strip.hidden { display: none; }
+.lvl-btn {
+flex: 0 0 auto; border: 1px solid var(--border); background: var(--panel); color: var(--text);
+border-radius: 11px; padding: 7px 11px; cursor: pointer;
+display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+min-width: 78px; transition: all .15s ease;
+box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.lvl-btn .b { font-size: 12px; font-weight: 800; color: #b45309; }
+.lvl-btn .n { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.lvl-btn.active {
+background: linear-gradient(135deg, rgba(2,132,199,.12), rgba(22,163,74,.10));
+border-color: var(--accent); box-shadow: 0 0 0 1px rgba(2,132,199,.25);
+}
+.lvl-btn.active .n { color: var(--text); font-weight: 600; }
+.viewport-card {
+position: relative;
+min-width: 0;
+background: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 100%);
+border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+box-shadow: 0 2px 10px rgba(15,23,42,.06);
+}
+.viewport-card.fullscreen {
+position: fixed;
+inset: 0;
+z-index: 9999;
+width: 100vw;
+height: 100vh;
+height: 100dvh;
+max-width: none;
+border: 0;
+border-radius: 0;
+margin: 0;
+box-shadow: none;
+}
+#canvas3d { display: block; width: 100%; height: 320px; touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+#canvas3d:active { cursor: grabbing; }
+.viewport-card.fullscreen #canvas3d {
+width: 100%;
+height: 100%;
+}
+.vp-top-left { position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; flex-wrap: wrap; pointer-events: none; max-width: calc(100% - 116px); }
+.viewport-card.fullscreen .vp-top-left {
+top: max(12px, env(safe-area-inset-top));
+left: max(12px, env(safe-area-inset-left));
+max-width: calc(100% - 120px);
+}
+.vp-max-btn {
+position: absolute; top: 8px; right: 8px; z-index: 5;
+border: 1px solid #cbd5e1; background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+color: var(--text); font-size: 11px; font-weight: 700; padding: 6px 9px; border-radius: 9px;
+cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(15,23,42,.08);
+}
+.vp-max-btn.on { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+.viewport-card.fullscreen .vp-max-btn {
+top: max(12px, env(safe-area-inset-top));
+right: max(12px, env(safe-area-inset-right));
+}
+.vp-zoom-rail {
+position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 4;
+display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.viewport-card.fullscreen .vp-zoom-rail {
+right: max(10px, env(safe-area-inset-right));
+}
+.zoom-btn {
+width: 34px; height: 34px; padding: 0; font-size: 16px; font-weight: 800;
+display: flex; align-items: center; justify-content: center; border-radius: 10px;
+}
+.zoom-btn:disabled {
+opacity: 0.4; cursor: not-allowed; pointer-events: auto;
+}
+.zoom-level-badge {
+min-width: 38px; padding: 3px 5px; font-size: 10px; font-weight: 700; line-height: 1.2;
+text-align: center; border-radius: 8px; border: 1px solid #cbd5e1;
+background: rgba(255,255,255,.90); backdrop-filter: blur(6px); color: var(--text);
+cursor: pointer; white-space: nowrap;
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+box-shadow: 0 1px 3px rgba(15,23,42,.08);
+}
+.zoom-level-badge:active { transform: scale(0.96); }
+.vp-chip {
+background: rgba(255,255,255,.88); backdrop-filter: blur(6px);
+border: 1px solid #cbd5e1; color: var(--text); font-weight: 600;
+font-size: 11px; padding: 3px 8px; border-radius: 999px;
+box-shadow: 0 1px 3px rgba(15,23,42,.06);
+}
+.vp-controls {
+position: absolute; bottom: 8px; left: 8px; right: 8px;
+display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; pointer-events: none;
+}
+.viewport-card.fullscreen .vp-controls {
+left: max(10px, env(safe-area-inset-left));
+right: max(10px, env(safe-area-inset-right));
+bottom: max(12px, env(safe-area-inset-bottom));
+}
+.vp-group { display: flex; flex-wrap: wrap; gap: 4px; pointer-events: auto; }
+.icon-btn {
+border: 1px solid #cbd5e1; background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+color: var(--text); font-size: 11px; font-weight: 600; padding: 6px 8px; border-radius: 9px; cursor: pointer;
+box-shadow: 0 1px 2px rgba(15,23,42,.05);
+}
+.icon-btn.on { background: #e0f2fe; border-color: var(--accent); color: #0369a1; }
+.variant-bar {
+display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+min-width: 0;
+background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 7px 10px;
+box-shadow: 0 1px 3px rgba(15,23,42,.04);
+}
+.variant-label { font-size: 12px; font-weight: 700; color: var(--text); }
+.variant-sub { font-size: 11px; color: var(--muted); }
+.variant-seg { display: inline-flex; background: #e2e8f0; border: 1px solid var(--border); border-radius: 9px; padding: 2px; gap: 2px; }
+.variant-seg button {
+border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700;
+padding: 5px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+}
+.variant-seg button.active { background: var(--panel); color: var(--accent); box-shadow: 0 1px 2px rgba(15,23,42,.10); }
+.variant-seg button.active.vb { color: #b45309; }
+.tabs {
+display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+background: #e2e8f0; padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+}
+.tab-btn {
+border: 0; background: transparent; color: var(--muted);
+font-size: 13px; font-weight: 700; padding: 8px 6px; border-radius: 9px; cursor: pointer; transition: all .15s;
+}
+.tab-btn.active { background: var(--panel); color: var(--accent); box-shadow: 0 1px 3px rgba(15,23,42,.10); }
+.tab-pane { display: none; flex-direction: column; gap: 10px; min-width: 0; }
+.tab-pane.active { display: flex; }
+.card {
+min-width: 0; overflow: hidden;
+background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px;
+box-shadow: 0 1px 4px rgba(15,23,42,.04);
+}
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.sec-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }
+.muted { color: var(--muted); font-size: 12px; }
+.seg { display: inline-flex; background: #e2e8f0; border: 1px solid var(--border); border-radius: 9px; padding: 2px; gap: 2px; }
+.seg button { border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 7px; cursor: pointer; }
+.seg button.active { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+.swap-strip {
+margin-top: 8px; padding: 8px 9px; border-radius: 10px;
+min-width: 0; overflow: hidden;
+background: rgba(245,158,11,.08); border: 1px solid rgba(217,119,6,.32);
+display: flex; flex-direction: column; gap: 6px;
+}
+.swap-chips { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; }
+.swap-chip {
+display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px;
+width: 100%; max-width: 100%; min-width: 0; text-align: left;
+border: 1px solid var(--border); background: var(--panel); color: var(--text);
+border-radius: 10px; padding: 6px 9px; font-size: 11px; font-weight: 600; line-height: 1.45; cursor: pointer;
+}
+.swap-pair { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.swap-cycle { margin-left: auto; font-weight: 800; color: var(--accent); flex-shrink: 0; }
+.swap-chip .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(15,23,42,.42); display: inline-block; flex-shrink: 0; }
+.swap-chip.cycle:hover { border-color: var(--accent); }
+.audit-box {
+margin-top: 8px; padding: 7px 10px; border-radius: 9px; font-size: 11.5px;
+overflow-wrap: anywhere; word-break: break-word;
+background: rgba(22,163,74,.08); border: 1px solid rgba(22,163,74,.30); color: #166534;
+display: flex; flex-direction: column; gap: 2px;
+}
+.audit-box.warn { background: rgba(217,119,6,.08); border-color: rgba(217,119,6,.35); color: #92400e; }
+.audit-box.err { background: rgba(220,38,38,.08); border-color: rgba(220,38,38,.35); color: #991b1b; }
+.storage-status {
+margin-top: 6px; padding: 6px 9px; border-radius: 8px; font-size: 11.5px;
+background: rgba(22,163,74,.08); border: 1px solid rgba(22,163,74,.28); color: #166534;
+overflow-wrap: anywhere;
+}
+.storage-status.blocked {
+background: rgba(217,119,6,.08); border-color: rgba(217,119,6,.32); color: #92400e;
+}
+.prog-bar { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0 10px; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0%; transition: width .2s ease; }
+.prep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; min-width: 0; }
+.prep-item {
+display: flex; align-items: center; gap: 9px; min-width: 0;
+background: var(--panel-2); border: 1px solid var(--border);
+border-radius: 11px; padding: 9px 10px; cursor: pointer; transition: all .15s; user-select: none;
+}
+.prep-item.checked { opacity: 0.68; border-color: rgba(22,163,74,.55); background: rgba(22,163,74,.08); }
+.prep-check {
+width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0; border: 2px solid #94a3b8;
+display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #ffffff;
+}
+.prep-item.checked .prep-check { background: var(--accent-2); border-color: var(--accent-2); }
+.prep-info { flex: 1; min-width: 0; }
+.prep-name { font-size: 12px; font-weight: 700; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
+.prep-sub { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.prep-qty { font-size: 14px; font-weight: 800; color: #0369a1; background: #e0f2fe; border: 1px solid rgba(2,132,199,.22); padding: 3px 8px; border-radius: 8px; flex-shrink: 0; }
+.prep-qty.ab { color: #b45309; background: #fef3c7; border-color: rgba(217,119,6,.3); }
+.primary-btn {
+width: 100%; border: 0; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer;
+background: linear-gradient(135deg, #0284c7, #16a34a); color: #ffffff; margin-top: 10px;
+box-shadow: 0 2px 8px rgba(2,132,199,.25);
+}
+.step-nav { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.step-btn { border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 800; font-size: 13px; padding: 8px 13px; border-radius: 10px; cursor: pointer; }
+.step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.step-slider { flex: 1; min-width: 0; accent-color: var(--accent); }
+.mode-note {
+margin-top: 8px; padding: 6px 9px; border-radius: 8px; font-size: 11.5px;
+background: #fef3c7; border: 1px solid rgba(217,119,6,.35); color: #92400e;
+}
+.slice-wrap {
+display: flex; flex-direction: column; align-items: center; gap: 6px;
+overflow-x: auto;
+background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; padding: 10px; margin-top: 10px;
+}
+#sliceCanvas { max-width: 100%; height: auto; display: block; border-radius: 6px; }
+.slice-legend {
+display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+font-size: 11px; color: var(--muted);
+}
+.slice-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.leg-solid { width: 14px; height: 10px; border: 2px solid #0f172a; border-radius: 2px; background: #e2e8f0; display: inline-block; }
+.leg-dash { width: 14px; height: 10px; border: 1.4px dashed #475569; border-radius: 2px; background: rgba(100,116,139,.14); display: inline-block; }
+.leg-err { width: 14px; height: 10px; border: 2px dashed #dc2626; border-radius: 2px; background: rgba(220,38,38,.08); display: inline-block; }
+.step-parts { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; min-width: 0; }
+.step-part-row { display: flex; align-items: center; gap: 8px; background: var(--panel-2); border: 1px solid #e2e8f0; padding: 7px 10px; border-radius: 9px; font-size: 12px; color: var(--text); }
+.step-part-row.detached { border-color: rgba(220,38,38,.55); background: rgba(220,38,38,.06); }
+.step-part-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.color-dot-inline { width: 9px; height: 9px; border-radius: 50%; display: inline-block; border: 1px solid rgba(15,23,42,.42); vertical-align: middle; margin-right: 3px; }
+.lock-badges { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-left: 5px; vertical-align: middle; }
+.lock-badge {
+display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+background: rgba(22,163,74,.12); color: #15803d; border: 1px solid rgba(22,163,74,.32);
+}
+.lock-badge.cross {
+background: rgba(2,132,199,.10); color: #0369a1; border-color: rgba(2,132,199,.30);
+}
+.lock-badge.detached {
+background: rgba(220,38,38,.12); color: #b91c1c; border-color: rgba(220,38,38,.38);
+}
+.inv-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+.inv-row:last-child { border-bottom: 0; }
+.swatches { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(15,23,42,.38); }
+.qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.qty-ctrl button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 800; cursor: pointer; }
+.qty-ctrl span { min-width: 26px; text-align: center; font-weight: 700; color: var(--text); }
+textarea.json-box {
+width: 100%; min-height: 150px; background: #f8fafc; color: var(--text); border: 1px solid var(--border);
+border-radius: 10px; padding: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px;
+resize: vertical; margin-top: 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+.quick-drawer textarea,
+.error-card textarea,
+textarea.json-box {
+font-size: 11.5px;
+}
+}
+.btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.btn-sec { flex: 1 1 104px; min-width: 88px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 700; font-size: 12px; padding: 9px 10px; border-radius: 10px; cursor: pointer; text-align: center; }
+.btn-sec.accent { background: #e0f2fe; border-color: var(--accent); color: #0369a1; }
+.btn-sec.danger { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+.btn-sec.go { background: linear-gradient(135deg, #0284c7, #16a34a); border-color: transparent; color: #ffffff; }
+.alert-list {
+margin: 8px 0 0; padding: 8px 12px 8px 26px; font-size: 12px; color: #b45309;
+overflow-wrap: anywhere;
+background: rgba(245,158,11,.08); border: 1px solid rgba(217,119,6,.3); border-radius: 10px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="title-wrap">
+      <div class="title-row">
+        <h1 id="modelTitle">Xếp hình Con Chó</h1>
+        <span id="appVersionBadge" class="ver-badge" title="Phiên bản 1.7.1">v1.7.1</span>
+      </div>
+      <p id="modelSubtitle">Cỡ vừa · 4 chân tách rõ, vòng cổ và tai vểnh</p>
+    </div>
+    <div class="header-actions">
+      <button id="btnQuickJson" class="quick-json-btn" title="Dán JSON mô hình mới để xem ngay">Nạp JSON</button>
+      <div id="physicsPill" class="status-pill">Vững chắc ✓</div>
+    </div>
+  </div>
+
+  <div id="quickDrawer" class="quick-drawer">
+    <div class="row-between">
+      <div>
+        <strong style="font-size:13px;color:var(--text)">Dán JSON mô hình mới</strong>
+        <div class="muted">Copy khung JSON từ cuộc trò chuyện rồi dán vào ô dưới</div>
+      </div>
+      <button id="btnCloseQuick" class="icon-btn">Đóng</button>
+    </div>
+    <textarea id="quickJsonInput" spellcheck="false" placeholder="Dán đoạn JSON bắt đầu bằng { &quot;title&quot;: ... } vào đây..."></textarea>
+    <input type="file" id="quickJsonFile" accept=".json,application/json" hidden>
+    <div class="btn-row" style="margin-top:0">
+      <button type="button" id="btnQuickImport" class="btn-sec">Import .json</button>
+      <button type="button" id="btnQuickPaste" class="btn-sec accent">Dán từ Clipboard</button>
+      <button type="button" id="btnQuickApply" class="btn-sec go">Nạp mô hình</button>
+      <button type="button" id="btnQuickCopy" class="btn-sec">Copy JSON</button>
+      <button type="button" id="btnQuickClear" class="btn-sec">Xóa</button>
+    </div>
+    <div id="quickJsonMsg" class="muted"></div>
+  </div>
+
+  <div id="invalidJsonCard" class="error-card">
+    <h2>JSON này chưa thực hiện được</h2>
+    <p>Phát hiện block không có liên kết với khối chính. Hãy copy nội dung chỉnh sửa bên dưới dán vào cuộc trò chuyện trước đó để tạo lại JSON mới.</p>
+    <textarea id="fixPromptBox" readonly="" spellcheck="false"></textarea>
+    <div class="btn-row" style="margin-top:0">
+      <button id="btnCopyFixPrompt" class="btn-sec danger">Copy yêu cầu sửa</button>
+      <button id="btnFixPasteNew" class="btn-sec accent">Dán JSON mới</button>
+    </div>
+    <div id="fixCopyMsg" class="muted"></div>
+  </div>
+
+  <div id="levelStrip" class="level-strip hidden"></div>
+
+  <div class="viewport-card">
+    <canvas id="canvas3d" width="736" height="640"></canvas>
+    <button id="btnMax3d" class="vp-max-btn" type="button" aria-label="Phóng to khung 3D" title="Phóng to / Thu nhỏ toàn màn hình">⛶ Phóng to</button>
+    <div class="vp-zoom-rail"><button type="button" class="icon-btn zoom-btn" id="btnZoomIn" aria-label="Phóng to mô hình">＋</button><button type="button" class="zoom-level-badge" id="zoomLevelBadge" title="Bấm để đặt lại 100%" aria-label="Mức phóng to hiện tại, bấm để đặt lại 100%">100%</button><button type="button" class="icon-btn zoom-btn" id="btnZoomOut" aria-label="Thu nhỏ mô hình">−</button></div>
+    <div class="vp-top-left">
+      <span class="vp-chip" id="vpStat">Bản A · 15/35 gạch · 7 tầng</span>
+      <span class="vp-chip">Kéo xoay 360° · Chụm zoom</span>
+    </div>
+    <div class="vp-controls">
+      <div class="vp-group">
+        <button class="icon-btn" id="btnAutoSpin">Tự xoay</button>
+        <button class="icon-btn" id="btnExplode">Tách tầng</button>
+        <button class="icon-btn" id="btnColorMode">Màu thật</button>
+      </div>
+      <div class="vp-group">
+        <button class="icon-btn" data-view="iso">Iso</button>
+        <button class="icon-btn" data-view="front">Trước</button>
+        <button class="icon-btn" data-view="top">Trên</button>
+        <button class="icon-btn" data-view="bottom">Dưới</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant-bar">
+    <div>
+      <div class="variant-label">Phiên bản màu (xếp 2 con giống nhau)</div>
+      <div class="variant-sub" id="variantHint">Đang xem Bản A · Màu gốc</div>
+    </div>
+    <div class="variant-seg">
+      <button id="btnVarA" class="active">Bản A</button>
+      <button id="btnVarB">Bản B</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="prep">1. Chuẩn bị</button>
+    <button class="tab-btn" data-tab="build">2. Lắp ghép</button>
+    <button class="tab-btn" data-tab="inv">3. Kho &amp; JSON</button>
+  </div>
+
+  <div id="tab-prep" class="tab-pane active">
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2 class="sec-title" id="prepHeader">Chuẩn bị Bản A: 15 viên / tối đa 35 (0/6 nhóm)</h2>
+          <div class="muted" id="prepSub">Chạm vào từng thẻ để đánh dấu đã nhặt</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <div class="seg">
+            <button id="prepByColor" class="active">Theo màu</button>
+            <button id="prepBySize">Theo cỡ</button>
+          </div>
+          <button id="btnToggleAB" class="icon-btn" title="Cộng gộp số gạch của cả Bản A và Bản B">Gộp A+B</button>
+        </div>
+      </div>
+      <div id="swapStrip" class="swap-strip" style="display:none"></div>
+      <div id="auditBox" class="audit-box">
+    <div><strong>Đối soát Chuẩn bị ↔ Lắp ghép (Bản A):</strong> 15 viên chuẩn bị = 15 viên trong 7 tầng · <strong>0 viên lơ lửng</strong> · <strong>0 trùng ô</strong> · <strong>0 viên rời thân</strong> ✓</div>
+    <div><strong>Tổng theo cỡ:</strong> 2x6: 3 · 2x4: 1 · 2x2: 1 · 1x2: 10</div>
+    <div><strong>Khóa mạch:</strong> 3/6 chuyển tầng khóa mạch · 1 tầng đảo hướng · 3 viên bắc cầu · 4 viên trùng khuôn tầng dưới</div>
+  </div>
+      <div class="prog-bar"><div id="prepProgFill" class="prog-fill" style="width: 0%;"></div></div>
+      <div id="prepGrid" class="prep-grid"><div class="prep-item">
+      <div class="prep-check"></div>
+      <svg width="56" height="24" viewBox="0 0 56 24" style="flex-shrink:0"><rect x="2" y="1" width="52" height="22" rx="3" fill="#f58682" stroke="rgba(15,23,42,0.48)" stroke-width="1"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="8" cy="16" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="16" cy="16" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="24" cy="8" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="24" cy="16" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="32" cy="8" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="32" cy="16" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="40" cy="8" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="40" cy="16" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="48" cy="8" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="48" cy="16" r="2.6" fill="rgb(255,150,146)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle></svg>
+      <div class="prep-info">
+        <div class="prep-name">Gạch 2x6</div>
+        <div class="prep-sub">Hồng san hô</div>
+      </div>
+      <div class="prep-qty ">×2</div>
+    </div><div class="prep-item">
+      <div class="prep-check"></div>
+      <svg width="56" height="24" viewBox="0 0 56 24" style="flex-shrink:0"><rect x="2" y="1" width="52" height="22" rx="3" fill="rgb(68,72,128)" stroke="rgba(15,23,42,0.48)" stroke-width="1"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="8" cy="16" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="16" cy="16" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="24" cy="8" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="24" cy="16" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="32" cy="8" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="32" cy="16" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="40" cy="8" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="40" cy="16" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="48" cy="8" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="48" cy="16" r="2.6" fill="rgb(94,97,145)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle></svg>
+      <div class="prep-info">
+        <div class="prep-name">Gạch 2x6</div>
+        <div class="prep-sub">Xanh navy</div>
+      </div>
+      <div class="prep-qty ">×1</div>
+    </div><div class="prep-item">
+      <div class="prep-check"></div>
+      <svg width="40" height="24" viewBox="0 0 40 24" style="flex-shrink:0"><rect x="2" y="1" width="36" height="22" rx="3" fill="#4eb8e5" stroke="rgba(15,23,42,0.48)" stroke-width="1"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(87,206,255)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="8" cy="16" r="2.6" fill="rgb(87,206,255)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(87,206,255)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="16" cy="16" r="2.6" fill="rgb(87,206,255)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="24" cy="8" r="2.6" fill="rgb(87,206,255)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="24" cy="16" r="2.6" fill="rgb(87,206,255)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="32" cy="8" r="2.6" fill="rgb(87,206,255)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle><circle cx="32" cy="16" r="2.6" fill="rgb(87,206,255)" stroke="rgba(15,23,42,0.32)" stroke-width="0.8"></circle></svg>
+      <div class="prep-info">
+        <div class="prep-name">Gạch 2x4</div>
+        <div class="prep-sub">Xanh dương nhạt</div>
+      </div>
+      <div class="prep-qty ">×1</div>
+    </div><div class="prep-item">
+      <div class="prep-check"></div>
+      <svg width="36" height="24" viewBox="0 0 24 24" style="flex-shrink:0"><rect x="2" y="1" width="20" height="22" rx="3" fill="#f2ebc4" stroke="rgba(51,65,85,0.78)" stroke-width="1.3"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(240,233,194)" stroke="rgba(51,65,85,0.55)" stroke-width="0.8"></circle><circle cx="8" cy="16" r="2.6" fill="rgb(240,233,194)" stroke="rgba(51,65,85,0.55)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(240,233,194)" stroke="rgba(51,65,85,0.55)" stroke-width="0.8"></circle><circle cx="16" cy="16" r="2.6" fill="rgb(240,233,194)" stroke="rgba(51,65,85,0.55)" stroke-width="0.8"></circle></svg>
+      <div class="prep-info">
+        <div class="prep-name">Gạch 2x2</div>
+        <div class="prep-sub">Kem sữa</div>
+      </div>
+      <div class="prep-qty ">×1</div>
+    </div><div class="prep-item">
+      <div class="prep-check"></div>
+      <svg width="36" height="22" viewBox="0 0 24 16" style="flex-shrink:0"><rect x="2" y="1" width="20" height="14" rx="3" fill="rgb(49,115,121)" stroke="rgba(15,23,42,0.48)" stroke-width="1"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle></svg>
+      <div class="prep-info">
+        <div class="prep-name">Gạch 1x2</div>
+        <div class="prep-sub">Xanh cổ vịt</div>
+      </div>
+      <div class="prep-qty ">×9</div>
+    </div><div class="prep-item">
+      <div class="prep-check"></div>
+      <svg width="36" height="22" viewBox="0 0 24 16" style="flex-shrink:0"><rect x="2" y="1" width="20" height="14" rx="3" fill="rgb(180,61,123)" stroke="rgba(15,23,42,0.48)" stroke-width="1"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(191,88,142)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(191,88,142)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle></svg>
+      <div class="prep-info">
+        <div class="prep-name">Gạch 1x2</div>
+        <div class="prep-sub">Hồng đậm</div>
+      </div>
+      <div class="prep-qty ">×1</div>
+    </div></div>
+      <ul id="prepAlerts" class="alert-list" style="display:none"></ul>
+      <button id="btnStartBuild" class="primary-btn">Bắt đầu lắp Bản A (Tầng 1) →</button>
+    </div>
+  </div>
+
+  <div id="tab-build" class="tab-pane">
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2 class="sec-title" id="stepTitle">Toàn bộ Bản A (15 viên · 7 tầng)</h2>
+          <div class="muted" id="stepDesc">Đang hiện cả mô hình 3D. Danh sách bên dưới là Tầng 1 (4 viên · lũy kế 4/15).</div>
+        </div>
+        <button class="icon-btn on" id="btnShowAll">Xem đủ mô hình</button>
+      </div>
+      <div id="colorModeWarn" class="mode-note" style="display:none"></div>
+      <div class="step-nav">
+        <button class="step-btn" id="btnPrevStep" disabled="">← Trước</button>
+        <input type="range" id="stepSlider" class="step-slider" min="1" max="7" value="1">
+        <button class="step-btn" id="btnNextStep">Sau →</button>
+      </div>
+      <div class="slice-wrap">
+        <canvas id="sliceCanvas" width="322" height="180"></canvas>
+        <div class="slice-legend">
+          <span><i class="leg-solid"></i> Tầng hiện tại</span>
+          <span><i class="leg-dash"></i> Tầng dưới (để tựa)</span>
+          <span><i class="leg-err"></i> Rời khỏi thân</span>
+        </div>
+      </div>
+      <div id="stepParts" class="step-parts">
+    <div class="step-part-row">
+      <strong style="color:var(--accent);min-width:20px">#1</strong>
+      <svg width="36" height="22" viewBox="0 0 24 16" style="flex-shrink:0"><rect x="2" y="1" width="20" height="14" rx="3" fill="rgb(49,115,121)" stroke="rgba(15,23,42,0.48)" stroke-width="1"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle></svg>
+      <div class="step-part-body">
+        <strong>Gạch 1x2</strong> · <span class="color-dot-inline" style="background:#0f5c63"></span>Xanh cổ vịt
+        <div class="muted">Chân sau trái · ô (x:0, y:0) · 2×1 (ngang)</div>
+      </div>
+    </div>
+  
+    <div class="step-part-row">
+      <strong style="color:var(--accent);min-width:20px">#2</strong>
+      <svg width="36" height="22" viewBox="0 0 24 16" style="flex-shrink:0"><rect x="2" y="1" width="20" height="14" rx="3" fill="rgb(49,115,121)" stroke="rgba(15,23,42,0.48)" stroke-width="1"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle></svg>
+      <div class="step-part-body">
+        <strong>Gạch 1x2</strong> · <span class="color-dot-inline" style="background:#0f5c63"></span>Xanh cổ vịt
+        <div class="muted">Chân sau phải · ô (x:0, y:3) · 2×1 (ngang)</div>
+      </div>
+    </div>
+  
+    <div class="step-part-row">
+      <strong style="color:var(--accent);min-width:20px">#3</strong>
+      <svg width="36" height="22" viewBox="0 0 24 16" style="flex-shrink:0"><rect x="2" y="1" width="20" height="14" rx="3" fill="rgb(49,115,121)" stroke="rgba(15,23,42,0.48)" stroke-width="1"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle></svg>
+      <div class="step-part-body">
+        <strong>Gạch 1x2</strong> · <span class="color-dot-inline" style="background:#0f5c63"></span>Xanh cổ vịt
+        <div class="muted">Chân trước trái · ô (x:4, y:0) · 2×1 (ngang)</div>
+      </div>
+    </div>
+  
+    <div class="step-part-row">
+      <strong style="color:var(--accent);min-width:20px">#4</strong>
+      <svg width="36" height="22" viewBox="0 0 24 16" style="flex-shrink:0"><rect x="2" y="1" width="20" height="14" rx="3" fill="rgb(49,115,121)" stroke="rgba(15,23,42,0.48)" stroke-width="1"></rect><circle cx="8" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle><circle cx="16" cy="8" r="2.6" fill="rgb(77,134,140)" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"></circle></svg>
+      <div class="step-part-body">
+        <strong>Gạch 1x2</strong> · <span class="color-dot-inline" style="background:#0f5c63"></span>Xanh cổ vịt
+        <div class="muted">Chân trước phải · ô (x:4, y:3) · 2×1 (ngang)</div>
+      </div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <div id="tab-inv" class="tab-pane">
+    <div class="card">
+      <div class="row-between">
+        <h2 class="sec-title">Kho gạch &amp; Bảng màu thực tế</h2>
+        <button class="icon-btn" id="btnResetInv">Mặc định</button>
+      </div>
+      <div id="invList" style="margin-top:6px"><div class="inv-row">
+      <div style="min-width:0">
+        <strong>Gạch 2x6</strong> <span class="muted">(1 bản dùng 3 · 2 bản 6)</span>
+        <div class="swatches"><span class="sw" title="Xanh navy" style="background:#252a6b"></span><span class="sw" title="Hồng san hô" style="background:#f58682"></span><span class="sw" title="Xanh lá mạ" style="background:#93b82e"></span></div>
+      </div>
+      <div class="qty-ctrl">
+        <button data-d="-1">-</button>
+        <span>14</span>
+        <button data-d="1">+</button>
+      </div>
+    </div><div class="inv-row">
+      <div style="min-width:0">
+        <strong>Gạch 2x4</strong> <span class="muted">(1 bản dùng 1 · 2 bản 2)</span>
+        <div class="swatches"><span class="sw" title="Hồng đậm" style="background:#a81d66"></span><span class="sw" title="Xanh dương nhạt" style="background:#4eb8e5"></span><span class="sw" title="Xanh cổ vịt" style="background:#0f5c63"></span></div>
+      </div>
+      <div class="qty-ctrl">
+        <button data-d="-1">-</button>
+        <span>20</span>
+        <button data-d="1">+</button>
+      </div>
+    </div><div class="inv-row">
+      <div style="min-width:0">
+        <strong>Gạch 2x2</strong> <span class="muted">(1 bản dùng 1 · 2 bản 2)</span>
+        <div class="swatches"><span class="sw" title="Hồng san hô" style="background:#f58682"></span><span class="sw" title="Xanh lá mạ" style="background:#93b82e"></span><span class="sw" title="Kem sữa" style="background:#f2ebc4"></span><span class="sw" title="Xanh navy" style="background:#252a6b"></span></div>
+      </div>
+      <div class="qty-ctrl">
+        <button data-d="-1">-</button>
+        <span>24</span>
+        <button data-d="1">+</button>
+      </div>
+    </div><div class="inv-row">
+      <div style="min-width:0">
+        <strong>Gạch 1x2</strong> <span class="muted">(1 bản dùng 10 · 2 bản 20)</span>
+        <div class="swatches"><span class="sw" title="Hồng đậm" style="background:#a81d66"></span><span class="sw" title="Xanh cổ vịt" style="background:#0f5c63"></span><span class="sw" title="Kem sữa" style="background:#f2ebc4"></span><span class="sw" title="Xanh dương nhạt" style="background:#4eb8e5"></span></div>
+      </div>
+      <div class="qty-ctrl">
+        <button data-d="-1">-</button>
+        <span>24</span>
+        <button data-d="1">+</button>
+      </div>
+    </div><div class="inv-row">
+      <div style="min-width:0">
+        <strong>Khung xe 2x6</strong> <span class="muted">(1 bản dùng 0 · 2 bản 0)</span>
+        <div class="swatches"><span class="sw" title="Xanh cổ vịt" style="background:#0f5c63"></span><span class="sw" title="Hồng đậm" style="background:#a81d66"></span></div>
+      </div>
+      <div class="qty-ctrl">
+        <button data-d="-1">-</button>
+        <span>2</span>
+        <button data-d="1">+</button>
+      </div>
+    </div></div>
+    </div>
+    <div class="card">
+      <div class="row-between">
+        <h2 class="sec-title">Nạp dữ liệu JSON mô hình mới</h2>
+        <span class="muted">Hỗ trợ cả #payload= trên URL</span>
+      </div>
+      <div id="storageStatus" class="storage-status">Bộ nhớ tự động: localStorage đang bật (tự giữ JSON cuối cùng &amp; bản nháp).</div>
+      <textarea id="jsonInput" class="json-box" spellcheck="false"></textarea>
+      <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+      <div class="btn-row">
+        <button type="button" class="btn-sec" id="btnImportJson">Import .json</button>
+        <button type="button" class="btn-sec accent" id="btnLoadJson">Nạp JSON</button>
+        <button type="button" class="btn-sec" id="btnCopyJson">Copy JSON</button>
+        <button type="button" class="btn-sec" id="btnResetDefaultModel">Về mô hình mẫu</button>
+      </div>
+      <div id="jsonMsg" class="muted" style="margin-top:6px"></div>
+      <div id="appVersionFooter" class="ver-footer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// AUTO-GENERATED by scripts/build_skill.py from data/*.json — DO NOT EDIT DIRECTLY
+window.BRICK_CATALOG_DATA = {
+  "version": "1.7.1",
+  "appVersion": "1.7.1",
+  "updateDate": "2026-12-21",
+  "physical": {
+    "unitPitchMm": 10,
+    "layerHeightMm": 12,
+    "studHeightMm": 6,
+    "standaloneHeightMm": 18,
+    "studRadiusRatio": 0.29,
+    "explodeGapRatio": 0.85,
+    "wheelRadius": 0.6,
+    "wheelWidth": 0.36,
+    "wheelGap": 0.04,
+    "wheelInset": 1.2,
+    "axleZ": 0.2,
+    "axleRadius": 0.14,
+    "axleLength": 0.44
+  },
+  "colors": {
+    "magenta": {
+      "name": "Hồng đậm",
+      "hex": "#a81d66"
+    },
+    "teal": {
+      "name": "Xanh cổ vịt",
+      "hex": "#0f5c63"
+    },
+    "cream": {
+      "name": "Kem sữa",
+      "hex": "#f2ebc4"
+    },
+    "sky": {
+      "name": "Xanh dương nhạt",
+      "hex": "#4eb8e5"
+    },
+    "coral": {
+      "name": "Hồng san hô",
+      "hex": "#f58682"
+    },
+    "lime": {
+      "name": "Xanh lá mạ",
+      "hex": "#93b82e"
+    },
+    "navy": {
+      "name": "Xanh navy",
+      "hex": "#252a6b"
+    },
+    "grey": {
+      "name": "Xám",
+      "hex": "#8a8f96",
+      "wheelOnly": true,
+      "note": "Chỉ dùng cho bánh xe chassis-2x6 / render; không dùng trong boxes."
+    }
+  },
+  "sizeColors": {
+    "2x6": "#93b82e",
+    "2x4": "#0f5c63",
+    "2x2": "#252a6b",
+    "1x2": "#4eb8e5",
+    "chassis-2x6": "#a81d66"
+  },
+  "catalog": {
+    "2x6": {
+      "label": "Gạch 2x6",
+      "studs": 12,
+      "w": 6,
+      "d": 2,
+      "dimensionsMm": {
+        "length": 60,
+        "width": 20,
+        "bodyHeight": 12,
+        "standaloneHeight": 18
+      },
+      "allowed": [
+        "navy",
+        "coral",
+        "lime"
+      ]
+    },
+    "2x4": {
+      "label": "Gạch 2x4",
+      "studs": 8,
+      "w": 4,
+      "d": 2,
+      "dimensionsMm": {
+        "length": 40,
+        "width": 20,
+        "bodyHeight": 12,
+        "standaloneHeight": 18
+      },
+      "allowed": [
+        "magenta",
+        "sky",
+        "teal"
+      ]
+    },
+    "2x2": {
+      "label": "Gạch 2x2",
+      "studs": 4,
+      "w": 2,
+      "d": 2,
+      "dimensionsMm": {
+        "length": 20,
+        "width": 20,
+        "bodyHeight": 12,
+        "standaloneHeight": 18
+      },
+      "allowed": [
+        "coral",
+        "lime",
+        "cream",
+        "navy"
+      ]
+    },
+    "1x2": {
+      "label": "Gạch 1x2",
+      "studs": 2,
+      "w": 2,
+      "d": 1,
+      "dimensionsMm": {
+        "length": 20,
+        "width": 10,
+        "bodyHeight": 12,
+        "standaloneHeight": 18
+      },
+      "allowed": [
+        "magenta",
+        "teal",
+        "cream",
+        "sky"
+      ]
+    },
+    "chassis-2x6": {
+      "label": "Khung xe 2x6",
+      "studs": 12,
+      "w": 6,
+      "d": 2,
+      "dimensionsMm": {
+        "length": 60,
+        "width": 20,
+        "bodyHeight": 12,
+        "standaloneHeight": 18
+      },
+      "allowed": [
+        "teal",
+        "magenta"
+      ],
+      "note": "Không gồm bánh xe; có sẵn 2 trục cố định 2 bên (gắn tối đa 4 bánh rời)."
+    }
+  },
+  "defaultInventory": {
+    "2x6": 14,
+    "2x4": 20,
+    "2x2": 24,
+    "1x2": 24,
+    "chassis-2x6": 2,
+    "wheel": 8
+  },
+  "buildHash": "25991e2"
+};
+const COLORS = window.BRICK_CATALOG_DATA.colors;
+const SIZE_COLORS = window.BRICK_CATALOG_DATA.sizeColors;
+const CATALOG = window.BRICK_CATALOG_DATA.catalog;
+/*__PAYLOAD_START__*/
+const DEFAULT_MODEL_PAYLOAD = {
+  "title": "Xếp hình Con Chó",
+  "subtitle": "Cỡ vừa · 4 chân tách rõ, vòng cổ và tai vểnh",
+  "maxBricks": 35,
+  "defaultInventory": {
+    "2x6": 14,
+    "2x4": 20,
+    "2x2": 24,
+    "1x2": 24,
+    "chassis-2x6": 2
+  },
+  "levels": [
+    {
+      "id": "M1",
+      "badge": "Vừa",
+      "name": "Cỡ vừa",
+      "tagline": "Tối đa 35 gạch",
+      "maxBricks": 35,
+      "chassis": [],
+      "boxes": [
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 2,
+          "d": 1,
+          "h": 2,
+          "color": "teal",
+          "part": "Chân sau trái"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "z": 0,
+          "w": 2,
+          "d": 1,
+          "h": 2,
+          "color": "teal",
+          "part": "Chân sau phải"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "z": 0,
+          "w": 2,
+          "d": 1,
+          "h": 2,
+          "color": "teal",
+          "part": "Chân trước trái"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "z": 0,
+          "w": 2,
+          "d": 1,
+          "h": 2,
+          "color": "teal",
+          "part": "Chân trước phải"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "z": 2,
+          "w": 6,
+          "d": 4,
+          "h": 1,
+          "color": "coral",
+          "part": "Bụng & Thân"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "z": 3,
+          "w": 4,
+          "d": 2,
+          "h": 1,
+          "color": "sky",
+          "part": "Lưng"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "z": 3,
+          "w": 2,
+          "d": 2,
+          "h": 1,
+          "color": "navy",
+          "part": "Cổ"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "z": 4,
+          "w": 1,
+          "d": 2,
+          "h": 1,
+          "color": "teal",
+          "part": "Đuôi"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "z": 4,
+          "w": 4,
+          "d": 2,
+          "h": 1,
+          "color": "sky",
+          "part": "Đầu & Mõm"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "z": 5,
+          "w": 2,
+          "d": 2,
+          "h": 1,
+          "color": "cream",
+          "part": "Đỉnh đầu"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "z": 6,
+          "w": 1,
+          "d": 2,
+          "h": 1,
+          "color": "magenta",
+          "part": "Tai"
+        }
+      ]
+    }
+  ]
+};
+/*__PAYLOAD_END__*/
+
+function toInt(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.round(n) : fallback;
+}
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function getLuma(hex) {
+  const [r, g, b] = hexToRgb(hex);
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+}
+function isDarkBrick(hex) {
+  return getLuma(hex) < 115;
+}
+function isLightBrick(hex) {
+  return getLuma(hex) > 205;
+}
+function mixWithWhite(hex, amt) {
+  const [r, g, b] = hexToRgb(hex);
+  const m = v => Math.max(0, Math.min(255, Math.round(v + (255 - v) * amt)));
+  return `rgb(${m(r)},${m(g)},${m(b)})`;
+}
+function shadeHex(hex, factor) {
+  const [r, g, b] = hexToRgb(hex);
+  const c = v => Math.max(0, Math.min(255, Math.round(v * factor)));
+  return `rgb(${c(r)},${c(g)},${c(b)})`;
+}
+function brickFaceColor(hex, factor, isDark) {
+  const [r, g, b] = hexToRgb(hex);
+  const w = isDark ? 0.14 : 0;
+  const c = v => Math.max(0, Math.min(255, Math.round((v + (255 - v) * w) * factor)));
+  return `rgb(${c(r)},${c(g)},${c(b)})`;
+}
+function isFiniteNumber(v) {
+  return typeof v === "number" && Number.isFinite(v);
+}
+function validatePayload(obj) {
+  const warnings = [];
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    return { ok: false, error: "JSON phải là một object hợp lệ.", warnings };
+  }
+  if (!Array.isArray(obj.levels) || obj.levels.length === 0) {
+    return { ok: false, error: "Thiếu mảng levels hoặc mảng levels đang rỗng.", warnings };
+  }
+  if (obj.maxBricks !== undefined && obj.maxBricks !== null) {
+    if (!isFiniteNumber(obj.maxBricks) || obj.maxBricks < 0) {
+      return { ok: false, error: "Trường maxBricks phải là số không âm.", warnings };
+    }
+  }
+  for (let li = 0; li < obj.levels.length; li++) {
+    const lv = obj.levels[li];
+    if (!lv || typeof lv !== "object" || Array.isArray(lv)) {
+      return { ok: false, error: `Phần tử levels[${li}] không hợp lệ (bị null hoặc sai kiểu).`, warnings };
+    }
+    if (lv.maxBricks !== undefined && lv.maxBricks !== null) {
+      if (!isFiniteNumber(lv.maxBricks) || lv.maxBricks < 0) {
+        return { ok: false, error: `levels[${li}].maxBricks phải là số không âm.`, warnings };
+      }
+    }
+    const hasBoxesField = Object.prototype.hasOwnProperty.call(lv, "boxes");
+    if (hasBoxesField && !Array.isArray(lv.boxes)) {
+      return { ok: false, error: `levels[${li}].boxes phải là một mảng.`, warnings };
+    }
+    const hasChassisField = Object.prototype.hasOwnProperty.call(lv, "chassis");
+    if (hasChassisField && lv.chassis !== null && !Array.isArray(lv.chassis)) {
+      return { ok: false, error: `levels[${li}].chassis phải là một mảng.`, warnings };
+    }
+    const boxes = Array.isArray(lv.boxes) ? lv.boxes : [];
+    const chassis = Array.isArray(lv.chassis) ? lv.chassis : [];
+    if (boxes.length === 0 && chassis.length === 0) {
+      return { ok: false, error: `levels[${li}] chưa có khối gạch (boxes/chassis trống).`, warnings };
+    }
+    for (let bi = 0; bi < boxes.length; bi++) {
+      const b = boxes[bi];
+      if (!b || typeof b !== "object" || Array.isArray(b)) {
+        return { ok: false, error: `levels[${li}].boxes[${bi}] không hợp lệ (bị null hoặc sai kiểu).`, warnings };
+      }
+      if (!isFiniteNumber(b.x) || !isFiniteNumber(b.y) || !isFiniteNumber(b.z)) {
+        return { ok: false, error: `levels[${li}].boxes[${bi}] có tọa độ x/y/z không phải số hợp lệ.`, warnings };
+      }
+      if (!isFiniteNumber(b.w) || !isFiniteNumber(b.d) || !isFiniteNumber(b.h) || b.w <= 0 || b.d <= 0 || b.h <= 0) {
+        return { ok: false, error: `levels[${li}].boxes[${bi}] phải có kích thước w, d, h là số > 0.`, warnings };
+      }
+      if (b.z < 0) {
+        return { ok: false, error: `levels[${li}].boxes[${bi}] có tầng z âm (${b.z}).`, warnings };
+      }
+      if (b.color === "grey") {
+        warnings.push(`levels[${li}].boxes[${bi}] dùng màu "grey" (chỉ dành cho bánh xe chassis-2x6).`);
+      } else if (b.color && !COLORS[b.color]) {
+        warnings.push(`levels[${li}].boxes[${bi}] có màu lạ "${b.color}", sẽ tự ánh xạ về màu hợp lệ.`);
+      }
+    }
+    for (let ci = 0; ci < chassis.length; ci++) {
+      const ch = chassis[ci];
+      if (!ch || typeof ch !== "object" || Array.isArray(ch)) {
+        return { ok: false, error: `levels[${li}].chassis[${ci}] không hợp lệ (bị null hoặc sai kiểu).`, warnings };
+      }
+      if (!isFiniteNumber(ch.x) || !isFiniteNumber(ch.y) || !isFiniteNumber(ch.z)) {
+        return { ok: false, error: `levels[${li}].chassis[${ci}] có tọa độ x/y/z không phải số hợp lệ.`, warnings };
+      }
+      if (ch.z < 0) {
+        return { ok: false, error: `levels[${li}].chassis[${ci}] có tầng z âm (${ch.z}).`, warnings };
+      }
+      if (Object.prototype.hasOwnProperty.call(ch, "wheels") && ch.wheels !== undefined && ch.wheels !== null) {
+        if (typeof ch.wheels !== "object" || Array.isArray(ch.wheels)) {
+          return { ok: false, error: `levels[${li}].chassis[${ci}].wheels phải là một object { left, right }.`, warnings };
+        }
+        if (ch.wheels.left !== undefined && typeof ch.wheels.left !== "boolean") {
+          return { ok: false, error: `levels[${li}].chassis[${ci}].wheels.left phải là boolean (true/false).`, warnings };
+        }
+        if (ch.wheels.right !== undefined && typeof ch.wheels.right !== "boolean") {
+          return { ok: false, error: `levels[${li}].chassis[${ci}].wheels.right phải là boolean (true/false).`, warnings };
+        }
+      }
+    }
+  }
+  return { ok: true, error: null, warnings };
+}
+function isValidPayloadObj(obj) {
+  return validatePayload(obj).ok;
+}
+function snapColorForType(type, desired) {
+  const allowed = CATALOG[type].allowed;
+  if (allowed.includes(desired)) return desired;
+  const target = hexToRgb((COLORS[desired] || COLORS.coral).hex);
+  let best = allowed[0], bestDist = Infinity;
+  for (const c of allowed) {
+    const rgb = hexToRgb(COLORS[c].hex);
+    const d = (rgb[0] - target[0]) ** 2 + (rgb[1] - target[1]) ** 2 + (rgb[2] - target[2]) ** 2;
+    if (d < bestDist) { bestDist = d; best = c; }
+  }
+  return best;
+}
+function getInjectiveDerangements(usedColors, allowed) {
+  const results = [];
+  const usedTarget = new Set();
+  const cur = {};
+  function dfs(idx) {
+    if (idx === usedColors.length) {
+      results.push(Object.assign({}, cur));
+      return;
+    }
+    const src = usedColors[idx];
+    for (const tgt of allowed) {
+      if (tgt === src || usedTarget.has(tgt)) continue;
+      usedTarget.add(tgt);
+      cur[src] = tgt;
+      dfs(idx + 1);
+      usedTarget.delete(tgt);
+    }
+  }
+  dfs(0);
+  return results;
+}
+function buildVariantBData(bricksA) {
+  const mapByType = {};
+  const optionCountByType = {};
+  const byTypeCounts = {};
+  for (const br of bricksA) {
+    if (!byTypeCounts[br.type]) byTypeCounts[br.type] = {};
+    byTypeCounts[br.type][br.color] = (byTypeCounts[br.type][br.color] || 0) + 1;
+  }
+  for (const [type, counts] of Object.entries(byTypeCounts)) {
+    const allowed = CATALOG[type].allowed;
+    const usedColors = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    let options = getInjectiveDerangements(usedColors, allowed);
+    if (!options.length) {
+      const fallback = {};
+      usedColors.forEach((c, i) => {
+        const idx = allowed.indexOf(c);
+        fallback[c] = allowed[(idx >= 0 ? idx + 1 : i + 1) % allowed.length];
+      });
+      options = [fallback];
+    } else {
+      options = options.map(opt => {
+        let overlap = 0;
+        const combined = Object.assign({}, counts);
+        for (const [src, tgt] of Object.entries(opt)) {
+          if (counts[tgt] > 0) overlap++;
+          combined[tgt] = (combined[tgt] || 0) + counts[src];
+        }
+        const vals = Object.values(combined);
+        const maxComb = Math.max(...vals);
+        const sumSq = vals.reduce((s, v) => s + v * v, 0);
+        return { opt, overlap, maxComb, sumSq };
+      }).sort((a, b) => (a.overlap - b.overlap) || (a.maxComb - b.maxComb) || (a.sumSq - b.sumSq))
+        .map(x => x.opt);
+    }
+    const shift = (variantBShifts[type] || 0) % options.length;
+    mapByType[type] = options[shift];
+    optionCountByType[type] = options.length;
+  }
+  const bricksB = bricksA.map(br => Object.assign({}, br, {
+    color: (mapByType[br.type] && mapByType[br.type][br.color]) || br.color
+  }));
+  return { bricksB, mapByType, optionCountByType, byTypeCounts };
+}
+function getLayerDominantOrient(layerBricks) {
+  let areaX = 0, areaY = 0;
+  for (const br of layerBricks) {
+    if (br.w > br.d) areaX += br.w * br.d;
+    else if (br.d > br.w) areaY += br.w * br.d;
+  }
+  if (areaX > areaY) return "x";
+  if (areaY > areaX) return "y";
+  return null;
+}
+function computeInterlockStats(bricks, layers) {
+  const byZ = new Map();
+  for (const br of bricks) {
+    if (!byZ.has(br.z)) byZ.set(br.z, []);
+    byZ.get(br.z).push(br);
+  }
+  let totalTransitions = 0;
+  let lockedLayers = 0;
+  let crossLayers = 0;
+  let bridgedBricks = 0;
+  let sameFootprintBricks = 0;
+  for (let z = 1; z < layers; z++) {
+    const prevBricks = byZ.get(z - 1) || [];
+    const curBricks = byZ.get(z) || [];
+    if (!prevBricks.length || !curBricks.length) continue;
+    totalTransitions++;
+    const prevFootprints = new Set(prevBricks.map(pb => `${pb.x},${pb.y},${pb.w},${pb.d}`));
+    const prevDom = getLayerDominantOrient(prevBricks);
+    const curDom = getLayerDominantOrient(curBricks);
+    let layerBridged = 0;
+    let layerHasCross = false;
+    for (const br of curBricks) {
+      if ((br.bridgeCount || 0) >= 2) {
+        bridgedBricks++;
+        layerBridged++;
+      }
+      if (br.isCross) layerHasCross = true;
+      if (prevFootprints.has(`${br.x},${br.y},${br.w},${br.d}`)) {
+        sameFootprintBricks++;
+      }
+    }
+    const isCrossLayer = Boolean((prevDom && curDom && prevDom !== curDom) || layerHasCross);
+    if (isCrossLayer) crossLayers++;
+    if (isCrossLayer || layerBridged > 0) lockedLayers++;
+  }
+  return { totalTransitions, lockedLayers, crossLayers, bridgedBricks, sameFootprintBricks };
+}
+function computeConnectivity(bricks, occ) {
+  if (!bricks.length) return { detachedIds: new Set(), componentCount: 0, detachedComponents: [] };
+  const key = (x, y, z) => `${x},${y},${z}`;
+  const adj = new Map();
+  const byId = new Map();
+  for (const br of bricks) {
+    adj.set(br.id, new Set());
+    byId.set(br.id, br);
+  }
+  for (const br of bricks) {
+    if (br.z === 0) continue;
+    for (let dx = 0; dx < br.w; dx++) {
+      for (let dy = 0; dy < br.d; dy++) {
+        const belowId = occ.get(key(br.x + dx, br.y + dy, br.z - 1));
+        if (belowId !== undefined && adj.has(belowId)) {
+          adj.get(br.id).add(belowId);
+          adj.get(belowId).add(br.id);
+        }
+      }
+    }
+  }
+  const visited = new Set();
+  const comps = [];
+  for (const br of bricks) {
+    if (visited.has(br.id)) continue;
+    const comp = [];
+    const queue = [br.id];
+    visited.add(br.id);
+    let qi = 0;
+    while (qi < queue.length) {
+      const curId = queue[qi++];
+      const curBr = byId.get(curId);
+      if (curBr) comp.push(curBr);
+      for (const nxtId of adj.get(curId)) {
+        if (!visited.has(nxtId)) {
+          visited.add(nxtId);
+          queue.push(nxtId);
+        }
+      }
+    }
+    comps.push(comp);
+  }
+  comps.sort((a, b) => {
+    if (b.length !== a.length) return b.length - a.length;
+    const studsA = a.reduce((s, br) => s + br.w * br.d, 0);
+    const studsB = b.reduce((s, br) => s + br.w * br.d, 0);
+    return studsB - studsA;
+  });
+  const detachedComponents = comps.slice(1);
+  const detachedIds = new Set();
+  for (const comp of detachedComponents) {
+    for (const br of comp) detachedIds.add(br.id);
+  }
+  return { detachedIds, componentCount: comps.length, detachedComponents };
+}
+function normalizeChassisWheels(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { left: true, right: true };
+  }
+  return {
+    left: raw.left !== undefined ? Boolean(raw.left) : true,
+    right: raw.right !== undefined ? Boolean(raw.right) : true
+  };
+}
+function getChassisClearanceCells(ch) {
+  const cells = [];
+  if (ch.rot === "x") {
+    for (let dx = 0; dx < ch.w; dx++) {
+      cells.push({ x: ch.x + dx, y: ch.y - 1, z: ch.z, side: "left" });
+      cells.push({ x: ch.x + dx, y: ch.y + ch.d, z: ch.z, side: "right" });
+    }
+  } else {
+    for (let dy = 0; dy < ch.d; dy++) {
+      cells.push({ x: ch.x - 1, y: ch.y + dy, z: ch.z, side: "left" });
+      cells.push({ x: ch.x + ch.w, y: ch.y + dy, z: ch.z, side: "right" });
+    }
+  }
+  return cells;
+}
+function countChassisWheels(bricks) {
+  let total = 0;
+  for (const br of (bricks || [])) {
+    if (br && br.type === "chassis-2x6") {
+      const w = normalizeChassisWheels(br.wheels);
+      if (w.left) total += 2;
+      if (w.right) total += 2;
+    }
+  }
+  return total;
+}
+function packLevelOnce(level, opts) {
+  const options = typeof opts === "boolean"
+    ? { forceCompact: opts, flipOrient: false, ignoreColor: false, lookahead: "none", preferSmallBridge: false, stripeMode: null }
+    : (opts || {});
+  const forceCompact = Boolean(options.forceCompact);
+  const flipOrient = Boolean(options.flipOrient);
+  const ignoreColor = Boolean(options.ignoreColor);
+  const lookaheadMode = options.lookahead || "none"; // "none" | "soft" | "hook"
+  const preferSmallBridge = Boolean(options.preferSmallBridge);
+  const stripeMode = options.stripeMode || null; // null | "x" | "y" | "alt-x" | "alt-y"
+  const key = (x, y, z) => `${x},${y},${z}`;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const rawByZ = new Map();
+  const chassisByZ = new Map();
+  const chassisCells = new Set();
+  const placedOcc = new Map();
+  const brickById = new Map();
+  const bricks = [];
+  const remaining = Object.assign({}, inventory);
+  const warnings = [];
+  const prunedItems = [];
+  const floatingBricks = [];
+  const overlapCoords = [];
+  const chassisIssues = [];
+  const chassisClearanceErrors = [];
+  const silentSnaps = [];
+  let silentSnapCount = 0;
+  let greyBoxCount = 0;
+  let unknownBoxColorCount = 0;
+  let shortageCount = 0;
+  let maxZ = 0;
+  for (const ch of (Array.isArray(level.chassis) ? level.chassis : [])) {
+    if (!ch || typeof ch !== "object") continue;
+    const rot = ch.rot === "y" ? "y" : "x";
+    const w = rot === "x" ? 6 : 2;
+    const d = rot === "x" ? 2 : 6;
+    const x = toInt(ch.x, 0);
+    const y = toInt(ch.y, 0);
+    const z = Math.max(0, toInt(ch.z, 0));
+    let overlap = false;
+    for (let dx = 0; dx < w && !overlap; dx++) {
+      for (let dy = 0; dy < d && !overlap; dy++) {
+        if (chassisCells.has(key(x + dx, y + dy, z))) overlap = true;
+      }
+    }
+    if (overlap) {
+      warnings.push(`Đã bỏ 1 khung xe trùng tọa độ ở tầng ${z + 1}.`);
+      chassisIssues.push({ kind: "chassis_overlap", x, y, z, part: ch.part || "Khung xe 2x6" });
+      continue;
+    }
+    for (let dx = 0; dx < w; dx++) {
+      for (let dy = 0; dy < d; dy++) chassisCells.add(key(x + dx, y + dy, z));
+    }
+    if (!chassisByZ.has(z)) chassisByZ.set(z, []);
+    chassisByZ.get(z).push({ x, y, z, w, d, rot, color: ch.color || "teal", part: ch.part || "Khung xe 2x6", wheels: normalizeChassisWheels(ch.wheels) });
+    if (z > maxZ) maxZ = z;
+  }
+  for (const b of (Array.isArray(level.boxes) ? level.boxes : [])) {
+    if (!b || typeof b !== "object") continue;
+    const bx = toInt(b.x, 0);
+    const by = toInt(b.y, 0);
+    const bz = Math.max(0, toInt(b.z, 0));
+    const bw = Math.max(1, toInt(b.w, 1));
+    const bd = Math.max(1, toInt(b.d, 1));
+    const bh = Math.max(1, toInt(b.h, 1));
+    let col = b.color;
+    if (col === "grey") {
+      greyBoxCount++;
+      col = "coral";
+    } else if (!COLORS[col]) {
+      unknownBoxColorCount++;
+      col = "coral";
+    }
+    const part = b.part || "Khối gạch";
+    for (let dz = 0; dz < bh; dz++) {
+      const z = bz + dz;
+      let zMap = rawByZ.get(z);
+      if (!zMap) { zMap = new Map(); rawByZ.set(z, zMap); }
+      for (let dy = 0; dy < bd; dy++) {
+        const y = by + dy;
+        for (let dx = 0; dx < bw; dx++) {
+          const x = bx + dx;
+          const k = key(x, y, z);
+          if (!chassisCells.has(k)) {
+            zMap.set(k, { x, y, z, color: col, part });
+            if (z > maxZ) maxZ = z;
+          }
+        }
+      }
+    }
+  }
+  const nextOccXYByZ = new Map();
+  for (let z = 0; z < maxZ; z++) {
+    const s = new Set();
+    const nxtMap = rawByZ.get(z + 1);
+    if (nxtMap) {
+      for (const c of nxtMap.values()) s.add(`${c.x},${c.y}`);
+    }
+    const nxtCh = chassisByZ.get(z + 1);
+    if (nxtCh) {
+      for (const ch of nxtCh) {
+        for (let dx = 0; dx < ch.w; dx++) {
+          for (let dy = 0; dy < ch.d; dy++) s.add(`${ch.x + dx},${ch.y + dy}`);
+        }
+      }
+    }
+    if (s.size > 0) nextOccXYByZ.set(z, s);
+  }
+  const shapesForLayer = (preferredOrient) => {
+    const horiz = [
+      { type: "2x6", w: 6, d: 2 }, { type: "2x6", w: 2, d: 6 },
+      { type: "2x4", w: 4, d: 2 }, { type: "2x4", w: 2, d: 4 },
+      { type: "2x2", w: 2, d: 2 },
+      { type: "1x2", w: 2, d: 1 }, { type: "1x2", w: 1, d: 2 }
+    ];
+    const vert = [
+      { type: "2x6", w: 2, d: 6 }, { type: "2x6", w: 6, d: 2 },
+      { type: "2x4", w: 2, d: 4 }, { type: "2x4", w: 4, d: 2 },
+      { type: "2x2", w: 2, d: 2 },
+      { type: "1x2", w: 1, d: 2 }, { type: "1x2", w: 2, d: 1 }
+    ];
+    return preferredOrient === "y" ? vert : horiz;
+  };
+  let prunedDisconnected = 0;
+  let prunedOrphans = 0;
+  const colorToId = new Map();
+  const idToColor = [];
+  const partToId = new Map();
+  const idToPart = [];
+  const internColor = (c) => {
+    let id = colorToId.get(c);
+    if (id === undefined) { id = idToColor.length; colorToId.set(c, id); idToColor.push(c); }
+    return id;
+  };
+  const internPart = (p) => {
+    let id = partToId.get(p);
+    if (id === undefined) { id = idToPart.length; partToId.set(p, id); idToPart.push(p); }
+    return id;
+  };
+  for (let z = 0; z <= maxZ; z++) {
+    const isSup = (x, y) => z === 0 || placedOcc.has(key(x, y, z - 1));
+    const prevLayerBricks = z > 0 ? bricks.filter(br => br.z === z - 1) : [];
+    const prevDomOrient = z > 0 ? getLayerDominantOrient(prevLayerBricks) : null;
+    const prevFootprints = new Set(prevLayerBricks.map(pb => `${pb.x},${pb.y},${pb.w},${pb.d}`));
+    let preferredOrient = prevDomOrient === "x"
+      ? "y"
+      : (prevDomOrient === "y" ? "x" : (z % 2 === 0 ? "x" : "y"));
+    if (flipOrient) preferredOrient = preferredOrient === "x" ? "y" : "x";
+    for (const ch of (chassisByZ.get(z) || [])) {
+      let sup = 0;
+      const chBelowIds = new Set();
+      for (let dx = 0; dx < ch.w; dx++) {
+        for (let dy = 0; dy < ch.d; dy++) {
+          if (z === 0) {
+            sup++;
+          } else {
+            const bid = placedOcc.get(key(ch.x + dx, ch.y + dy, z - 1));
+            if (bid !== undefined) {
+              sup++;
+              chBelowIds.add(bid);
+            }
+          }
+        }
+      }
+      if (z > 0 && sup === 0) {
+        warnings.push(`Đã bỏ khung xe không tựa vào tầng ${z} (ở tầng ${z + 1}).`);
+        chassisIssues.push({ kind: "chassis_unsupported", x: ch.x, y: ch.y, z, part: ch.part || "Khung xe 2x6" });
+        continue;
+      }
+      const allowedCh = CATALOG["chassis-2x6"].allowed;
+      const col = snapColorForType("chassis-2x6", ch.color);
+      if (!allowedCh.includes(ch.color)) {
+        silentSnapCount++;
+        if (silentSnaps.length < 15) silentSnaps.push({ type: "chassis-2x6", desired: ch.color, snapped: col });
+      }
+      if ((remaining["chassis-2x6"] || 0) > 0) remaining["chassis-2x6"]--;
+      else shortageCount++;
+      const id = bricks.length + 1;
+      const chOrient = ch.w > ch.d ? "x" : "y";
+      const chBrick = {
+        id, type: "chassis-2x6", x: ch.x, y: ch.y, z, w: ch.w, d: ch.d,
+        rot: ch.rot, color: col, part: ch.part,
+        wheels: normalizeChassisWheels(ch.wheels),
+        bridgeCount: z > 0 ? chBelowIds.size : 0,
+        isCross: z > 0 && Boolean(prevDomOrient && chOrient !== prevDomOrient)
+      };
+      bricks.push(chBrick);
+      brickById.set(id, chBrick);
+      for (let dx = 0; dx < ch.w; dx++) {
+        for (let dy = 0; dy < ch.d; dy++) placedOcc.set(key(ch.x + dx, ch.y + dy, z), id);
+      }
+    }
+    const zRaw = rawByZ.get(z);
+    if (!zRaw || zRaw.size === 0) continue;
+    const layerMap = new Map();
+    const sortedCells = [...zRaw.values()].sort((a, b) => (a.y - b.y) || (a.x - b.x));
+    for (const v of sortedCells) {
+      const ck = key(v.x, v.y, z);
+      if (!placedOcc.has(ck)) layerMap.set(ck, v);
+    }
+    if (layerMap.size === 0) continue;
+    const initialCells = [...layerMap.values()];
+    for (const cell of initialCells) {
+      const ck = key(cell.x, cell.y, z);
+      if (!layerMap.has(ck)) continue;
+      const hasNbr = dirs.some(([dx, dy]) => layerMap.has(key(cell.x + dx, cell.y + dy, z)));
+      if (hasNbr) continue;
+      let expanded = false;
+      const candidates = dirs
+        .map(([dx, dy]) => ({ nx: cell.x + dx, ny: cell.y + dy }))
+        .filter(({ nx, ny }) => !layerMap.has(key(nx, ny, z)) && !placedOcc.has(key(nx, ny, z)));
+      const supNbr = candidates.find(({ nx, ny }) => isSup(nx, ny));
+      if (supNbr) {
+        layerMap.set(key(supNbr.nx, supNbr.ny, z), { x: supNbr.nx, y: supNbr.ny, z, color: cell.color, part: cell.part });
+        expanded = true;
+      } else if (isSup(cell.x, cell.y) && candidates.length > 0) {
+        const p = candidates[0];
+        layerMap.set(key(p.nx, p.ny, z), { x: p.nx, y: p.ny, z, color: cell.color, part: cell.part });
+        expanded = true;
+      }
+      if (!expanded) {
+        prunedItems.push({ kind: "orphan", x: cell.x, y: cell.y, z: cell.z, color: cell.color, part: cell.part });
+        layerMap.delete(ck);
+        prunedOrphans++;
+      }
+    }
+    if (z > 0 && layerMap.size > 0) {
+      const reachable = new Set();
+      const queue = [];
+      for (const [ck, cell] of layerMap.entries()) {
+        if (isSup(cell.x, cell.y)) {
+          reachable.add(ck);
+          queue.push(cell);
+        }
+      }
+      let qIdx = 0;
+      while (qIdx < queue.length) {
+        const cur = queue[qIdx++];
+        for (const [dx, dy] of dirs) {
+          const nk = key(cur.x + dx, cur.y + dy, z);
+          if (layerMap.has(nk) && !reachable.has(nk)) {
+            reachable.add(nk);
+            queue.push(layerMap.get(nk));
+          }
+        }
+      }
+      for (const ck of [...layerMap.keys()]) {
+        if (!reachable.has(ck)) {
+          const c = layerMap.get(ck);
+          prunedItems.push({ kind: "disconnected", x: c.x, y: c.y, z: c.z, color: c.color, part: c.part });
+          layerMap.delete(ck);
+          prunedDisconnected++;
+        }
+      }
+    }
+    if (layerMap.size === 0) continue;
+    let lMinX = Infinity, lMaxX = -Infinity, lMinY = Infinity, lMaxY = -Infinity;
+    for (const c of layerMap.values()) {
+      if (c.x < lMinX) lMinX = c.x;
+      if (c.x > lMaxX) lMaxX = c.x;
+      if (c.y < lMinY) lMinY = c.y;
+      if (c.y > lMaxY) lMaxY = c.y;
+    }
+    const GW = lMaxX - lMinX + 1;
+    const GH = lMaxY - lMinY + 1;
+    const GSIZE = GW * GH;
+    const nextXY = nextOccXYByZ.get(z) || null;
+    const hasNextLayer = Boolean(nextXY && nextXY.size > 0);
+    const shapes = shapesForLayer(preferredOrient);
+    const remGrid = new Uint8Array(GSIZE);
+    const supIdGrid = new Int32Array(GSIZE);
+    supIdGrid.fill(-1);
+    const nextGrid = new Uint8Array(GSIZE);
+    const colorIdGrid = new Int32Array(GSIZE);
+    const partIdGrid = new Int32Array(GSIZE);
+    const activeIndices = [];
+    let layerNextCount = 0;
+    let unsupTotal = 0;
+    const orderedCells = [...layerMap.values()].sort((a, b) => (a.y - b.y) || (a.x - b.x));
+    for (const c of orderedCells) {
+      const gx = c.x - lMinX;
+      const gy = c.y - lMinY;
+      const idx = gy * GW + gx;
+      remGrid[idx] = 1;
+      colorIdGrid[idx] = internColor(c.color);
+      partIdGrid[idx] = internPart(c.part);
+      activeIndices.push(idx);
+      if (z === 0) {
+        supIdGrid[idx] = 0;
+      } else {
+        const bid = placedOcc.get(key(c.x, c.y, z - 1));
+        if (bid !== undefined) supIdGrid[idx] = bid;
+        else unsupTotal++;
+      }
+      if (hasNextLayer && nextXY.has(`${c.x},${c.y}`)) {
+        nextGrid[idx] = 1;
+        layerNextCount++;
+      }
+    }
+    const layerHasNextOverlap = hasNextLayer && layerNextCount > 0;
+    const remCountTotal = activeIndices.length;
+    let remCount = remCountTotal;
+    const visBuf = new Uint16Array(GSIZE);
+    const bfsQueue = new Int32Array(GSIZE);
+    let visStamp = 0;
+    const covIdx = new Int32Array(12);
+    const belowIdBuf = new Int32Array(12);
+    const nbrSeen = new Uint8Array(GSIZE);
+    let nbrStamp = 0;
+    const commitBrick = (sType, x0, y0, w, d, cList, cLen, belowLen, shapeIsCross) => {
+      const colorCounts = new Map();
+      const partCounts = new Map();
+      for (let ci = 0; ci < cLen; ci++) {
+        const idx = cList[ci];
+        const cid = colorIdGrid[idx];
+        const pid = partIdGrid[idx];
+        colorCounts.set(cid, (colorCounts.get(cid) || 0) + 1);
+        partCounts.set(pid, (partCounts.get(pid) || 0) + 1);
+      }
+      let domCid = 0, domCC = -1;
+      for (const [cid, cnt] of colorCounts.entries()) {
+        if (cnt > domCC) { domCC = cnt; domCid = cid; }
+      }
+      let domPid = 0, domPC = -1;
+      for (const [pid, cnt] of partCounts.entries()) {
+        if (cnt > domPC) { domPC = cnt; domPid = pid; }
+      }
+      const domColor = idToColor[domCid];
+      const domPart = idToPart[domPid];
+      const allowed = CATALOG[sType].allowed;
+      const realColor = snapColorForType(sType, domColor);
+      if (!allowed.includes(domColor)) {
+        silentSnapCount++;
+        if (silentSnaps.length < 15) silentSnaps.push({ type: sType, desired: domColor, snapped: realColor });
+      }
+      if ((remaining[sType] || 0) > 0) remaining[sType]--;
+      else shortageCount++;
+      const id = bricks.length + 1;
+      const placedBrick = {
+        id, type: sType,
+        x: x0, y: y0, z, w, d,
+        rot: w >= d ? "x" : "y", color: realColor, part: domPart,
+        bridgeCount: z > 0 ? belowLen : 0,
+        isCross: shapeIsCross
+      };
+      bricks.push(placedBrick);
+      brickById.set(id, placedBrick);
+      for (let ci = 0; ci < cLen; ci++) {
+        const idx = cList[ci];
+        remGrid[idx] = 0;
+        if (z > 0 && supIdGrid[idx] < 0) unsupTotal--;
+        if (layerHasNextOverlap && nextGrid[idx]) layerNextCount--;
+        const cy = (idx / GW) | 0;
+        const cx = idx - cy * GW;
+        placedOcc.set(key(lMinX + cx, lMinY + cy, z), id);
+        remCount--;
+      }
+    };
+    if (stripeMode) {
+      const bandOrient = (stripeMode === "alt-x" || stripeMode === "bond-x")
+        ? (stripeMode === "bond-x" ? "x" : (z % 2 === 0 ? "x" : "y"))
+        : (stripeMode === "bond-y" ? "y" : (stripeMode === "alt-y" ? (z % 2 === 0 ? "y" : "x") : stripeMode));
+      const tryStripeShape = (gx0, gy0, sType, w, d) => {
+        if (gx0 < 0 || gy0 < 0 || gx0 + w > GW || gy0 + d > GH) return false;
+        let supCount = 0, belowLen = 0, cLen = 0;
+        for (let dx = 0; dx < w; dx++) {
+          for (let dy = 0; dy < d; dy++) {
+            const idx = (gy0 + dy) * GW + (gx0 + dx);
+            if (!remGrid[idx]) return false;
+            covIdx[cLen++] = idx;
+            if (z === 0) supCount++;
+            else {
+              const bid = supIdGrid[idx];
+              if (bid >= 0) {
+                supCount++;
+                let dup = false;
+                for (let bi = 0; bi < belowLen; bi++) {
+                  if (belowIdBuf[bi] === bid) { dup = true; break; }
+                }
+                if (!dup) belowIdBuf[belowLen++] = bid;
+              }
+            }
+          }
+        }
+        if (z > 0 && supCount === 0) return false;
+        const shapeOrient = w > d ? "x" : (d > w ? "y" : null);
+        const isCross = z > 0 && Boolean(prevDomOrient && w !== d && shapeOrient !== prevDomOrient);
+        commitBrick(sType, lMinX + gx0, lMinY + gy0, w, d, covIdx, cLen, belowLen, isCross);
+        return true;
+      };
+      const bandSpecs = bandOrient === "x"
+        ? [{ t: "2x6", w: 6, d: 2 }, { t: "2x4", w: 4, d: 2 }, { t: "2x2", w: 2, d: 2 }, { t: "1x2", w: 1, d: 2 }]
+        : [{ t: "2x6", w: 2, d: 6 }, { t: "2x4", w: 2, d: 4 }, { t: "2x2", w: 2, d: 2 }, { t: "1x2", w: 2, d: 1 }];
+      const isBond = stripeMode === "bond-x" || stripeMode === "bond-y";
+      const bondShift = isBond && (z % 2 === 1);
+      if (bandOrient === "x") {
+        const yStart = bondShift ? 1 : 0;
+        if (bondShift) {
+          let gx = 0;
+          while (gx < GW) {
+            if (!remGrid[gx]) { gx++; continue; }
+            if (tryStripeShape(gx, 0, "1x2", 2, 1)) gx += 2;
+            else gx++;
+          }
+        }
+        for (let gy = yStart; gy + 1 < GH; gy += 2) {
+          let gx = 0;
+          if (bondShift) {
+            let run = 0;
+            while (gx + run < GW && remGrid[gy * GW + gx + run] && remGrid[(gy + 1) * GW + gx + run]) run++;
+            if (run >= 6 && run % 2 === 0) {
+              if (tryStripeShape(gx, gy, "2x4", 4, 2)) gx += 4;
+            }
+          } else if ((stripeMode === "x") && (z % 2 === 1) && ((gy >> 1) % 2 === 0)) {
+            let run = 0;
+            while (gx + run < GW && remGrid[gy * GW + gx + run] && remGrid[(gy + 1) * GW + gx + run]) run++;
+            if (run >= 8 && run % 2 === 0) {
+              if (tryStripeShape(gx, gy, "2x2", 2, 2)) gx += 2;
+            }
+          }
+          while (gx < GW) {
+            if (!remGrid[gy * GW + gx] || !remGrid[(gy + 1) * GW + gx]) { gx++; continue; }
+            let placed = false;
+            for (const sp of bandSpecs) {
+              if (tryStripeShape(gx, gy, sp.t, sp.w, sp.d)) { gx += sp.w; placed = true; break; }
+            }
+            if (!placed) gx++;
+          }
+        }
+        if (bondShift && ((GH - yStart) % 2 === 1)) {
+          const gyLast = GH - 1;
+          let gx = 0;
+          while (gx < GW) {
+            if (!remGrid[gyLast * GW + gx]) { gx++; continue; }
+            if (tryStripeShape(gx, gyLast, "1x2", 2, 1)) gx += 2;
+            else gx++;
+          }
+        }
+      } else {
+        const xStart = bondShift ? 1 : 0;
+        if (bondShift) {
+          let gy = 0;
+          while (gy < GH) {
+            if (!remGrid[gy * GW]) { gy++; continue; }
+            if (tryStripeShape(0, gy, "1x2", 1, 2)) gy += 2;
+            else gy++;
+          }
+        }
+        for (let gx = xStart; gx + 1 < GW; gx += 2) {
+          let gy = 0;
+          if (bondShift) {
+            let run = 0;
+            while (gy + run < GH && remGrid[(gy + run) * GW + gx] && remGrid[(gy + run) * GW + gx + 1]) run++;
+            if (run >= 6 && run % 2 === 0) {
+              if (tryStripeShape(gx, gy, "2x4", 2, 4)) gy += 4;
+            }
+          } else if ((stripeMode === "y") && (z % 2 === 1) && ((gx >> 1) % 2 === 0)) {
+            let run = 0;
+            while (gy + run < GH && remGrid[(gy + run) * GW + gx] && remGrid[(gy + run) * GW + gx + 1]) run++;
+            if (run >= 8 && run % 2 === 0) {
+              if (tryStripeShape(gx, gy, "2x2", 2, 2)) gy += 2;
+            }
+          }
+          while (gy < GH) {
+            if (!remGrid[gy * GW + gx] || !remGrid[gy * GW + gx + 1]) { gy++; continue; }
+            let placed = false;
+            for (const sp of bandSpecs) {
+              if (tryStripeShape(gx, gy, sp.t, sp.w, sp.d)) { gy += sp.d; placed = true; break; }
+            }
+            if (!placed) gy++;
+          }
+        }
+        if (bondShift && ((GW - xStart) % 2 === 1)) {
+          const gxLast = GW - 1;
+          let gy = 0;
+          while (gy < GH) {
+            if (!remGrid[gy * GW + gxLast]) { gy++; continue; }
+            if (tryStripeShape(gxLast, gy, "1x2", 1, 2)) gy += 2;
+            else gy++;
+          }
+        }
+      }
+      const allSpecs = bandOrient === "x"
+        ? [{ t: "2x6", w: 6, d: 2 }, { t: "2x4", w: 4, d: 2 }, { t: "2x6", w: 2, d: 6 }, { t: "2x4", w: 2, d: 4 }, { t: "2x2", w: 2, d: 2 }, { t: "1x2", w: 2, d: 1 }, { t: "1x2", w: 1, d: 2 }]
+        : [{ t: "2x6", w: 2, d: 6 }, { t: "2x4", w: 2, d: 4 }, { t: "2x6", w: 6, d: 2 }, { t: "2x4", w: 4, d: 2 }, { t: "2x2", w: 2, d: 2 }, { t: "1x2", w: 1, d: 2 }, { t: "1x2", w: 2, d: 1 }];
+      let progressed = true;
+      while (remCount > 0 && progressed) {
+        progressed = false;
+        for (let ai = 0; ai < activeIndices.length && remCount > 0; ai++) {
+          const idx = activeIndices[ai];
+          if (!remGrid[idx]) continue;
+          const gy0 = (idx / GW) | 0;
+          const gx0 = idx - gy0 * GW;
+          for (const sp of allSpecs) {
+            if (tryStripeShape(gx0, gy0, sp.t, sp.w, sp.d)) { progressed = true; break; }
+          }
+        }
+      }
+    }
+    while (!stripeMode && remCount > 0) {
+      let best = null;
+      for (let ai = 0; ai < activeIndices.length; ai++) {
+        const startIdx = activeIndices[ai];
+        if (!remGrid[startIdx]) continue;
+        const gy0 = Math.floor(startIdx / GW);
+        const gx0 = startIdx - gy0 * GW;
+        const x0 = lMinX + gx0;
+        const y0 = lMinY + gy0;
+        for (let si = 0; si < shapes.length; si++) {
+          const s = shapes[si];
+          if (gx0 + s.w > GW || gy0 + s.d > GH) continue;
+          let allInside = true;
+          let supCount = 0;
+          let unsupportedCovered = 0;
+          let nextOverlap = 0;
+          let belowLen = 0;
+          let covLen = 0;
+          const firstColor = colorIdGrid[startIdx];
+          let sameColor = true;
+          for (let dx = 0; dx < s.w && allInside; dx++) {
+            const gx = gx0 + dx;
+            for (let dy = 0; dy < s.d; dy++) {
+              const idx = (gy0 + dy) * GW + gx;
+              if (!remGrid[idx]) { allInside = false; break; }
+              covIdx[covLen++] = idx;
+              if (colorIdGrid[idx] !== firstColor) sameColor = false;
+              if (layerHasNextOverlap && nextGrid[idx]) nextOverlap++;
+              if (z === 0) {
+                supCount++;
+              } else {
+                const bid = supIdGrid[idx];
+                if (bid >= 0) {
+                  supCount++;
+                  let dup = false;
+                  for (let bi = 0; bi < belowLen; bi++) {
+                    if (belowIdBuf[bi] === bid) { dup = true; break; }
+                  }
+                  if (!dup) belowIdBuf[belowLen++] = bid;
+                } else {
+                  unsupportedCovered++;
+                }
+              }
+            }
+          }
+          if (!allInside) continue;
+          if (z > 0 && supCount === 0) continue;
+          for (let ci = 0; ci < covLen; ci++) remGrid[covIdx[ci]] = 0;
+          nbrStamp = (nbrStamp + 1) & 0xff;
+          if (nbrStamp === 0) { nbrSeen.fill(0); nbrStamp = 1; }
+          let isolatedAfter = 0;
+          for (let ci = 0; ci < covLen; ci++) {
+            const cIdx = covIdx[ci];
+            const cy = Math.floor(cIdx / GW);
+            const cx = cIdx - cy * GW;
+            for (let di = 0; di < 4; di++) {
+              const nx = cx + dirs[di][0];
+              const ny = cy + dirs[di][1];
+              if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+              const nIdx = ny * GW + nx;
+              if (!remGrid[nIdx] || nbrSeen[nIdx] === nbrStamp) continue;
+              nbrSeen[nIdx] = nbrStamp;
+              let freeNbr = 0;
+              if (nx > 0 && remGrid[nIdx - 1]) freeNbr++;
+              if (nx + 1 < GW && remGrid[nIdx + 1]) freeNbr++;
+              if (ny > 0 && remGrid[nIdx - GW]) freeNbr++;
+              if (ny + 1 < GH && remGrid[nIdx + GW]) freeNbr++;
+              if (freeNbr === 0) isolatedAfter++;
+            }
+          }
+          let floatingAfter = 0;
+          if (z > 0 && (unsupTotal - unsupportedCovered) > 0) {
+            if (visStamp >= 60000) { visBuf.fill(0); visStamp = 0; }
+            const safeStamp = ++visStamp;
+            for (let ci = 0; ci < covLen; ci++) {
+              const cIdx = covIdx[ci];
+              const cy = (cIdx / GW) | 0;
+              const cx = cIdx - cy * GW;
+              for (let di = 0; di < 4; di++) {
+                const nx = cx + dirs[di][0];
+                const ny = cy + dirs[di][1];
+                if (nx < 0 || nx >= GW || ny < 0 || ny >= GH) continue;
+                const nIdx = ny * GW + nx;
+                if (!remGrid[nIdx] || supIdGrid[nIdx] >= 0 || visBuf[nIdx] >= safeStamp) continue;
+                if (visStamp >= 65000) break;
+                const curStamp = ++visStamp;
+                let qHead = 0, qTail = 0, foundSup = false;
+                visBuf[nIdx] = curStamp;
+                bfsQueue[qTail++] = nIdx;
+                while (qHead < qTail && !foundSup) {
+                  const qIdx = bfsQueue[qHead++];
+                  const qy = (qIdx / GW) | 0;
+                  const qx = qIdx - qy * GW;
+                  if (qx > 0) {
+                    const m = qIdx - 1;
+                    if (remGrid[m]) {
+                      if (supIdGrid[m] >= 0 || visBuf[m] === safeStamp) { foundSup = true; break; }
+                      if (visBuf[m] !== curStamp) { visBuf[m] = curStamp; bfsQueue[qTail++] = m; }
+                    }
+                  }
+                  if (qx + 1 < GW) {
+                    const m = qIdx + 1;
+                    if (remGrid[m]) {
+                      if (supIdGrid[m] >= 0 || visBuf[m] === safeStamp) { foundSup = true; break; }
+                      if (visBuf[m] !== curStamp) { visBuf[m] = curStamp; bfsQueue[qTail++] = m; }
+                    }
+                  }
+                  if (qy > 0) {
+                    const m = qIdx - GW;
+                    if (remGrid[m]) {
+                      if (supIdGrid[m] >= 0 || visBuf[m] === safeStamp) { foundSup = true; break; }
+                      if (visBuf[m] !== curStamp) { visBuf[m] = curStamp; bfsQueue[qTail++] = m; }
+                    }
+                  }
+                  if (qy + 1 < GH) {
+                    const m = qIdx + GW;
+                    if (remGrid[m]) {
+                      if (supIdGrid[m] >= 0 || visBuf[m] === safeStamp) { foundSup = true; break; }
+                      if (visBuf[m] !== curStamp) { visBuf[m] = curStamp; bfsQueue[qTail++] = m; }
+                    }
+                  }
+                }
+                if (foundSup) {
+                  for (let qi = 0; qi < qTail; qi++) visBuf[bfsQueue[qi]] = safeStamp;
+                } else {
+                  floatingAfter += qTail;
+                }
+              }
+            }
+          }
+          for (let ci = 0; ci < covLen; ci++) remGrid[covIdx[ci]] = 1;
+          const area = s.w * s.d;
+          const unbridgedCovered = layerHasNextOverlap ? (area - nextOverlap) : 0;
+          const inStock = (remaining[s.type] || 0) > 0;
+          const isNonSquare = s.w !== s.d;
+          const shapeOrient = s.w > s.d ? "x" : (s.d > s.w ? "y" : null);
+          const crossBonus = (!isNonSquare || shapeOrient !== preferredOrient)
+            ? 0
+            : (forceCompact
+                ? (s.type === "2x6" ? 32 : s.type === "2x4" ? 26 : 0)
+                : (s.type === "2x6" ? 55 : s.type === "2x4" ? 48 : 8));
+          const bridgeBonus = belowLen * 28 + (belowLen >= 2 ? 45 : 0);
+          const sameFootprint = z > 0 && prevFootprints.has(`${x0},${y0},${s.w},${s.d}`);
+          const sameFootprintPenalty = sameFootprint
+            ? (s.type === "2x2" ? (forceCompact ? -18 : -20) : (forceCompact ? -26 : -40))
+            : 0;
+          let alignedSeamPenalty = 0;
+          if (z > 0 && isNonSquare && belowLen === 1 && !sameFootprint) {
+            const belowBr = brickById.get(belowIdBuf[0]);
+            if (belowBr) {
+              const alignedLongEnds = s.w > s.d
+                ? (belowBr.x === x0 && belowBr.x + belowBr.w === x0 + s.w)
+                : (belowBr.y === y0 && belowBr.y + belowBr.d === y0 + s.d);
+              if (alignedLongEnds) alignedSeamPenalty = -18;
+            }
+          }
+          let lookaheadScore = 0;
+          if (lookaheadMode !== "none" && layerHasNextOverlap) {
+            if (lookaheadMode === "hook") {
+              if (nextOverlap > 0 && unbridgedCovered > 0 && nextOverlap <= 2) {
+                lookaheadScore = 220;
+              } else if (nextOverlap > 2 && unbridgedCovered > 0) {
+                lookaheadScore = 80;
+              } else if (nextOverlap === 0) {
+                lookaheadScore = -220;
+              }
+            } else {
+              if (nextOverlap > 0 && unbridgedCovered > 0) {
+                lookaheadScore = 120;
+              } else if (nextOverlap === 0) {
+                lookaheadScore = -180;
+              }
+            }
+          }
+          const smallBridgeBonus = (preferSmallBridge && z > 0 && s.type === "2x4") ? 75 : 0;
+          const score =
+            -floatingAfter * 1500
+            -isolatedAfter * 1400
+            + unsupportedCovered * 160
+            + lookaheadScore
+            + smallBridgeBonus
+            + (supCount >= 2 ? 40 : 0)
+            + bridgeBonus
+            + crossBonus
+            + sameFootprintPenalty
+            + alignedSeamPenalty
+            + area * (forceCompact ? 34 : 18)
+            + (sameColor && !forceCompact && !ignoreColor ? 65 : 0)
+            + (inStock ? 20 : 0);
+          if (!best || score > best.score) {
+            best = {
+              s, x0, y0, gx0, gy0,
+              covered: covIdx.slice(0, covLen),
+              score,
+              bridgeCount: z > 0 ? belowLen : 0,
+              isCross: z > 0 && Boolean(prevDomOrient && isNonSquare && shapeOrient !== prevDomOrient)
+            };
+          }
+        }
+      }
+      if (!best) break;
+      commitBrick(best.s.type, best.x0, best.y0, best.s.w, best.s.d, best.covered, best.covered.length, best.bridgeCount, best.isCross);
+    }
+    if (remCount > 0) {
+      for (let ai = 0; ai < activeIndices.length; ai++) {
+        const idx = activeIndices[ai];
+        if (!remGrid[idx]) continue;
+        const cy = Math.floor(idx / GW);
+        const cx = idx - cy * GW;
+        prunedItems.push({
+          kind: "orphan",
+          x: lMinX + cx,
+          y: lMinY + cy,
+          z,
+          color: idToColor[colorIdGrid[idx]],
+          part: idToPart[partIdGrid[idx]]
+        });
+        prunedOrphans++;
+      }
+    }
+  }
+  if (prunedDisconnected > 0) {
+    warnings.push(`Đã tự bỏ ${prunedDisconnected} ô lơ lửng không bám được tầng dưới.`);
+  }
+  if (prunedOrphans > 0) {
+    warnings.push(`Đã tự bỏ ${prunedOrphans} ô lẻ không thể ghép bằng gạch 1x2+ mà vẫn giữ bám tầng.`);
+  }
+  const occ = new Map();
+  let overlapErrors = 0;
+  let invalidColors = 0;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const br of bricks) {
+    if (!CATALOG[br.type] || !CATALOG[br.type].allowed.includes(br.color)) invalidColors++;
+    for (let dx = 0; dx < br.w; dx++) {
+      for (let dy = 0; dy < br.d; dy++) {
+        const vx = br.x + dx, vy = br.y + dy;
+        const k = key(vx, vy, br.z);
+        if (occ.has(k)) {
+          overlapErrors++;
+          if (overlapCoords.length < 20) {
+            overlapCoords.push({ x: vx, y: vy, z: br.z, part: br.part });
+          }
+        }
+        occ.set(k, br.id);
+        if (vx < minX) minX = vx; if (vx > maxX) maxX = vx;
+        if (vy < minY) minY = vy; if (vy > maxY) maxY = vy;
+      }
+    }
+  }
+  const connectivity = computeConnectivity(bricks, occ);
+  const detachedIds = connectivity.detachedIds;
+  const detachedCount = detachedIds.size;
+  const componentCount = connectivity.componentCount;
+  if (detachedCount > 0) {
+    warnings.push(`Có ${detachedCount} viên rời khỏi thân chính (${componentCount} cụm tách rời) do chưa có gạch bắc cầu tầng trên.`);
+  }
+  let floating = 0, weak = 0;
+  for (const br of bricks) {
+    if (br.z === 0) continue;
+    let sup = 0;
+    for (let dx = 0; dx < br.w; dx++) {
+      for (let dy = 0; dy < br.d; dy++) {
+        if (occ.has(key(br.x + dx, br.y + dy, br.z - 1))) sup++;
+      }
+    }
+    if (sup === 0) {
+      floating++;
+      floatingBricks.push(br);
+    } else if (sup < 2) {
+      weak++;
+    }
+  }
+  if (floating > 0) warnings.push(`Có ${floating} viên chưa tựa vào tầng dưới.`);
+  if (weak > 0) warnings.push(`Có ${weak} viên bám 1 nút vào tầng dưới, nên ấn chặt tay.`);
+  if (greyBoxCount > 0) warnings.push(`Có ${greyBoxCount} box dùng màu "grey" (chỉ dành cho bánh xe), đã tự đổi sang màu gạch hợp lệ.`);
+  if (unknownBoxColorCount > 0) warnings.push(`Có ${unknownBoxColorCount} box dùng màu không có trong bảng màu, đã tự ánh xạ.`);
+  if (shortageCount > 0) warnings.push(`Vượt kho hiện tại ${shortageCount} viên (tăng số lượng trong tab Kho & JSON).`);
+  let sumX = 0, sumY = 0, totalStuds = 0;
+  let bMinX = Infinity, bMaxX = -Infinity, bMinY = Infinity, bMaxY = -Infinity;
+  for (const br of bricks) {
+    const area = br.w * br.d;
+    sumX += (br.x + br.w / 2) * area;
+    sumY += (br.y + br.d / 2) * area;
+    totalStuds += area;
+    if (br.z === 0) {
+      bMinX = Math.min(bMinX, br.x); bMaxX = Math.max(bMaxX, br.x + br.w);
+      bMinY = Math.min(bMinY, br.y); bMaxY = Math.max(bMaxY, br.y + br.d);
+    }
+  }
+  if (totalStuds > 0 && bMinX < Infinity) {
+    const cgX = sumX / totalStuds, cgY = sumY / totalStuds;
+    if (cgX < bMinX - 0.5 || cgX > bMaxX + 0.5 || cgY < bMinY - 0.5 || cgY > bMaxY + 0.5) {
+      warnings.push("Trọng tâm hơi lệch nhẹ, đặt trên mặt phẳng để đứng vững.");
+    }
+  }
+  const layers = bricks.length ? Math.max(1, ...bricks.map(b => b.z + 1)) : 1;
+  const interlock = computeInterlockStats(bricks, layers);
+  if (interlock.totalTransitions >= 3 && interlock.lockedLayers === 0) {
+    warnings.push("Các tầng đang xếp thẳng mạch (chưa có tầng đảo hướng hay bắc cầu), nên mở rộng khối thân từ 4 nút trở lên để tăng độ cứng.");
+  }
+  for (const chBrick of bricks) {
+    if (chBrick.type !== "chassis-2x6") continue;
+    const zRaw = rawByZ.get(chBrick.z);
+    const zCh = chassisByZ.get(chBrick.z) || [];
+    const zoneCells = getChassisClearanceCells(chBrick);
+    for (const zc of zoneCells) {
+      const ck = key(zc.x, zc.y, zc.z);
+      if (zRaw && zRaw.has(ck)) {
+        const hit = zRaw.get(ck);
+        chassisClearanceErrors.push({
+          kind: "axle_clearance",
+          z: zc.z,
+          side: zc.side,
+          chassisPart: chBrick.part || "Khung xe 2x6",
+          chassisX: chBrick.x,
+          chassisY: chBrick.y,
+          chassisRot: chBrick.rot,
+          blockerKind: "brick",
+          part: hit.part || "Khối gạch",
+          color: hit.color || "coral",
+          x: zc.x,
+          y: zc.y
+        });
+      }
+      for (const otherCh of zCh) {
+        if (otherCh.x === chBrick.x && otherCh.y === chBrick.y && otherCh.z === chBrick.z) continue;
+        if (zc.x >= otherCh.x && zc.x < otherCh.x + otherCh.w && zc.y >= otherCh.y && zc.y < otherCh.y + otherCh.d) {
+          chassisClearanceErrors.push({
+            kind: "axle_clearance",
+            z: zc.z,
+            side: zc.side,
+            chassisPart: chBrick.part || "Khung xe 2x6",
+            chassisX: chBrick.x,
+            chassisY: chBrick.y,
+            chassisRot: chBrick.rot,
+            blockerKind: "chassis",
+            part: otherCh.part || "Khung xe 2x6",
+            color: otherCh.color || "teal",
+            x: zc.x,
+            y: zc.y
+          });
+        }
+      }
+    }
+  }
+  if (chassisClearanceErrors.length > 0) {
+    warnings.unshift(`Phát hiện ${chassisClearanceErrors.length} ô gạch đặt sát sườn có trục bánh xe của chassis-2x6.`);
+  }
+  const wheelCount = countChassisWheels(bricks);
+  const hasExplicitWheelInv = Boolean(
+    inventory && Object.prototype.hasOwnProperty.call(inventory, "wheel") &&
+    !(payload && payload.defaultInventory && !Object.prototype.hasOwnProperty.call(payload.defaultInventory, "wheel"))
+  );
+  const availWheels = hasExplicitWheelInv ? Math.max(0, toInt(inventory.wheel, 0)) : wheelCount;
+  const wheelShortage = Math.max(0, wheelCount - availWheels);
+  if (wheelShortage > 0) {
+    shortageCount += wheelShortage;
+  }
+  const variantB = buildVariantBData(bricks);
+  const signature = bricks.map(b => {
+    const ws = b.type === "chassis-2x6" ? `:w${b.wheels && b.wheels.left === false ? 0 : 1}${b.wheels && b.wheels.right === false ? 0 : 1}` : "";
+    return `${b.type}:${b.color}:${b.x},${b.y},${b.z},${b.w}x${b.d}${ws}`;
+  }).join("|");
+  return {
+    bricks, bricksB: variantB.bricksB,
+    variantBMap: variantB.mapByType,
+    variantBOptions: variantB.optionCountByType,
+    variantACountsByType: variantB.byTypeCounts,
+    signature,
+    interlock,
+    occ, layers, warnings, floating, weak, overlapErrors, invalidColors,
+    prunedDisconnected, prunedOrphans,
+    detachedIds, detachedCount, componentCount,
+    detachedComponents: connectivity.detachedComponents,
+    prunedItems, floatingBricks, overlapCoords, chassisIssues, chassisClearanceErrors,
+    wheelCount, wheelShortage,
+    shortageCount, overBudget: false, maxBricks: 0,
+    silentSnapCount, silentSnaps, greyBoxCount, unknownBoxColorCount,
+    bounds: {
+      minX: isFinite(minX) ? minX : 0, maxX: isFinite(maxX) ? maxX : 1,
+      minY: isFinite(minY) ? minY : 0, maxY: isFinite(maxY) ? maxY : 1
+    }
+  };
+}
+function packScoreTuple(res, cap) {
+  const linkFail = hasLinkFailure(res) ? 1 : 0;
+  const detFloat = (res.floating || 0) + (res.detachedCount || 0);
+  const pruned = (res.prunedDisconnected || 0) + (res.prunedOrphans || 0);
+  const over = (cap > 0 && res.bricks.length > cap) ? 1 : 0;
+  return [
+    linkFail,
+    detFloat,
+    pruned,
+    over,
+    res.weak || 0,
+    res.bricks.length,
+    res.silentSnapCount || 0
+  ];
+}
+function isBetterPack(cand, best, cap) {
+  const a = packScoreTuple(cand, cap);
+  const b = packScoreTuple(best, cap);
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return a[i] < b[i];
+  }
+  return false;
+}
+function isCleanPack(res, cap) {
+  const over = cap > 0 && res.bricks.length > cap;
+  return !hasLinkFailure(res) && !over && (res.weak || 0) === 0;
+}
+function packLevel(level) {
+  const cap = Number((level && level.maxBricks) || (payload && payload.maxBricks) || 0) || 0;
+  const baseOpts = { forceCompact: false, flipOrient: false, ignoreColor: false, lookahead: "none", preferSmallBridge: false };
+  let best = packLevelOnce(level, baseOpts);
+  let bestOpts = baseOpts;
+  if (!isCleanPack(best, cap)) {
+    const strategies = [
+      { forceCompact: false, flipOrient: false, ignoreColor: false, lookahead: "soft", preferSmallBridge: false, stripeMode: null },
+      { forceCompact: false, flipOrient: false, ignoreColor: false, lookahead: "hook", preferSmallBridge: false, stripeMode: null },
+      { forceCompact: false, flipOrient: false, ignoreColor: false, lookahead: "soft", preferSmallBridge: true, stripeMode: null },
+      { forceCompact: true, flipOrient: false, ignoreColor: true, lookahead: "none", preferSmallBridge: false, stripeMode: "bond-x" },
+      { forceCompact: true, flipOrient: false, ignoreColor: true, lookahead: "none", preferSmallBridge: false, stripeMode: "bond-y" },
+      { forceCompact: true, flipOrient: false, ignoreColor: true, lookahead: "none", preferSmallBridge: false, stripeMode: "alt-x" },
+      { forceCompact: true, flipOrient: false, ignoreColor: true, lookahead: "none", preferSmallBridge: false, stripeMode: "alt-y" },
+      { forceCompact: true, flipOrient: false, ignoreColor: true, lookahead: "none", preferSmallBridge: false, stripeMode: "x" },
+      { forceCompact: true, flipOrient: false, ignoreColor: true, lookahead: "none", preferSmallBridge: false, stripeMode: "y" },
+    ];
+    if (cap > 0 && best.bricks.length > cap) {
+      strategies.push({ forceCompact: true, flipOrient: false, ignoreColor: false, lookahead: "soft", preferSmallBridge: false, stripeMode: null });
+    }
+    strategies.push({ forceCompact: true, flipOrient: true, ignoreColor: true, lookahead: "hook", preferSmallBridge: true, stripeMode: null });
+    for (const st of strategies) {
+      const cand = packLevelOnce(level, st);
+      if (isBetterPack(cand, best, cap)) {
+        best = cand;
+        bestOpts = st;
+      }
+      if (isCleanPack(best, cap)) break;
+    }
+  }
+  if (bestOpts.forceCompact) {
+    best.warnings.unshift("Đã tự gộp gạch lớn hơn để tối ưu liên kết / giới hạn số lượng.");
+  }
+  best.maxBricks = cap;
+  if (cap > 0 && best.bricks.length > cap) {
+    best.overBudget = true;
+    best.warnings.unshift(`Đang dùng ${best.bricks.length} viên, vượt giới hạn ${cap} gạch.`);
+  }
+  return best;
+}
+function hasLinkFailure(res) {
+  if (!res) return false;
+  return (
+    res.floating > 0 ||
+    (res.detachedCount || 0) > 0 ||
+    (res.prunedDisconnected || 0) > 0 ||
+    (res.prunedOrphans || 0) > 0 ||
+    res.overlapErrors > 0 ||
+    Boolean(res.chassisIssues && res.chassisIssues.length > 0) ||
+    Boolean(res.chassisClearanceErrors && res.chassisClearanceErrors.length > 0)
+  );
+}
+function groupPrunedItems(items, kind) {
+  const map = new Map();
+  for (const it of (items || [])) {
+    if (it.kind !== kind) continue;
+    const gk = `${it.z}|${it.part}|${it.color}`;
+    if (!map.has(gk)) {
+      map.set(gk, {
+        z: it.z,
+        part: it.part || "Khối gạch",
+        color: it.color || "coral",
+        count: 0,
+        minX: it.x, maxX: it.x,
+        minY: it.y, maxY: it.y
+      });
+    }
+    const g = map.get(gk);
+    g.count++;
+    if (it.x < g.minX) g.minX = it.x;
+    if (it.x > g.maxX) g.maxX = it.x;
+    if (it.y < g.minY) g.minY = it.y;
+    if (it.y > g.maxY) g.maxY = it.y;
+  }
+  return [...map.values()].sort((a, b) => (a.z - b.z) || (a.minX - b.minX) || (a.minY - b.minY));
+}
+function buildFixPrompt(modelPayload, level, res) {
+  const title = (modelPayload && modelPayload.title) || "Mô hình gạch";
+  const cap = res.maxBricks || (level && level.maxBricks) || (modelPayload && modelPayload.maxBricks) || 0;
+  const capText = cap > 0 ? ` (maxBricks: ${cap})` : "";
+  const lines = [
+    `JSON mô hình "${title}"${capText} vừa nạp chưa thực hiện được vì có block không có liên kết. Hãy sửa lại và trả về duy nhất 1 khối code json hoàn chỉnh (không mở HTML viewer, không giải thích dài).`,
+    ""
+  ];
+  const issues = [];
+  const detachedComps = res.detachedComponents || [];
+  if (detachedComps.length > 0) {
+    issues.push(`- Cụm bị rời khỏi khối chính (${detachedComps.length} cụm):`);
+    detachedComps.forEach((comp, idx) => {
+      const hasGround = comp.some(br => br.z === 0);
+      const hint = hasGround
+        ? "ở tầng 1 cần mở rộng/đặt gạch tầng 2 bắc qua đường nối (seam) giữa cụm này và thân chính, hoặc tránh chia ranh giới w lẻ làm packer cắt rời"
+        : "bổ sung gạch đỡ bên dưới để nối liền với khối chính";
+      issues.push(`  Cụm ${idx + 1} (${comp.length} viên) -> Gợi ý: ${hint}:`);
+      comp.slice(0, 5).forEach(br => {
+        issues.push(`  • Tầng ${br.z + 1} | ${br.part} | ${br.type} màu ${br.color} tại (${br.x},${br.y}), cỡ ${br.w}×${br.d}`);
+      });
+      if (comp.length > 5) issues.push(`  • ... và ${comp.length - 5} viên khác`);
+    });
+  }
+  const floatingBricks = res.floatingBricks || [];
+  if (floatingBricks.length > 0) {
+    issues.push(`- Viên lơ lửng (${floatingBricks.length} viên):`);
+    floatingBricks.slice(0, 8).forEach(br => {
+      issues.push(`  • Tầng ${br.z + 1} | ${br.part} | ${br.type} màu ${br.color} tại (${br.x},${br.y}), cỡ ${br.w}×${br.d}`);
+    });
+    if (floatingBricks.length > 8) issues.push(`  • ... và ${floatingBricks.length - 8} viên khác`);
+  }
+  const discGroups = groupPrunedItems(res.prunedItems, "disconnected");
+  if (discGroups.length > 0) {
+    issues.push(`- Khối bị cắt vì lơ lửng (${discGroups.length} nhóm):`);
+    discGroups.forEach(g => {
+      issues.push(`  • Tầng ${g.z + 1} | "${g.part}" (màu ${g.color}, ${g.count} ô tại x:${g.minX}..${g.maxX}, y:${g.minY}..${g.maxY}) -> cần mở rộng tầng dưới đỡ tối thiểu 2 nút`);
+    });
+  }
+  const orphanGroups = groupPrunedItems(res.prunedItems, "orphan");
+  if (orphanGroups.length > 0) {
+    issues.push(`- Ô lẻ 1x1 bị sót không ghép được gạch 1x2+ (${orphanGroups.length} nhóm):`);
+    orphanGroups.forEach(g => {
+      issues.push(`  • Tầng ${g.z + 1} | "${g.part}" (màu ${g.color}, ${g.count} ô tại x:${g.minX}..${g.maxX}, y:${g.minY}..${g.maxY}) -> kiểm tra kích thước hẹp/lẻ hoặc tránh tạo góc cụt 1×1 khi bắc cầu`);
+    });
+  }
+  const chassisIssues = res.chassisIssues || [];
+  if (chassisIssues.length > 0) {
+    issues.push(`- Khung xe lỗi (${chassisIssues.length} mục):`);
+    chassisIssues.forEach(ci => {
+      const reason = ci.kind === "chassis_overlap"
+        ? "trùng tọa độ với khung xe khác"
+        : `không tựa vào gạch đỡ ở tầng ${ci.z}`;
+      issues.push(`  • Tầng ${ci.z + 1} | "${ci.part}" tại (${ci.x},${ci.y}): ${reason}`);
+    });
+  }
+  const clearanceErrors = res.chassisClearanceErrors || [];
+  if (clearanceErrors.length > 0) {
+    const grouped = new Map();
+    for (const ce of clearanceErrors) {
+      const gk = `${ce.z}|${ce.chassisX}|${ce.chassisY}|${ce.side}|${ce.blockerKind}|${ce.part}|${ce.color}`;
+      if (!grouped.has(gk)) {
+        grouped.set(gk, {
+          z: ce.z, side: ce.side, chassisPart: ce.chassisPart, chassisX: ce.chassisX, chassisY: ce.chassisY, chassisRot: ce.chassisRot,
+          blockerKind: ce.blockerKind, part: ce.part, color: ce.color, minX: ce.x, maxX: ce.x, minY: ce.y, maxY: ce.y, count: 0
+        });
+      }
+      const g = grouped.get(gk);
+      g.count++;
+      if (ce.x < g.minX) g.minX = ce.x;
+      if (ce.x > g.maxX) g.maxX = ce.x;
+      if (ce.y < g.minY) g.minY = ce.y;
+      if (ce.y > g.maxY) g.maxY = ce.y;
+    }
+    issues.push(`- Vi phạm khoảng trống trục bánh xe (${grouped.size} nhóm):`);
+    for (const g of grouped.values()) {
+      const sideLabel = g.side === "left" ? (g.chassisRot === "x" ? "left/-Y" : "left/-X") : (g.chassisRot === "x" ? "right/+Y" : "right/+X");
+      const kindLabel = g.blockerKind === "chassis" ? "khung xe" : "khối gạch";
+      issues.push(`  • Tầng ${g.z + 1} | ${kindLabel} "${g.part}" (màu ${g.color}, ${g.count} ô tại x:${g.minX}..${g.maxX}, y:${g.minY}..${g.maxY}) đặt sát sườn có trục ${sideLabel} của "${g.chassisPart}" (${g.chassisX},${g.chassisY}) -> hãy dời gạch ra khỏi vùng trống trục hoặc đổi hướng rot của khung xe (cấm đặt cả khi đã tháo bánh)`);
+    }
+  }
+  if ((res.overlapErrors || 0) > 0) {
+    const sample = (res.overlapCoords || []).slice(0, 5)
+      .map(o => `(${o.x},${o.y}, tầng ${o.z + 1}${o.part ? " - " + o.part : ""})`)
+      .join("; ");
+    issues.push(`- Trùng ô (${res.overlapErrors} vị trí)${sample ? ": ví dụ " + sample : ""}`);
+  }
+  if (res.overBudget) {
+    const used = (res.bricks || []).length;
+    issues.push(`- Lưu ý số lượng: mô hình đang dùng ${used}/${cap} viên, cần thu gọn để không vượt maxBricks.`);
+  }
+  if (issues.length > 0) {
+    lines.push("Các lỗi cần sửa:");
+    lines.push(...issues);
+    lines.push("");
+  }
+  lines.push("Yêu cầu kỹ thuật:");
+  lines.push("- Toàn bộ mô hình phải là 1 khối liên kết 3D duy nhất (không để bàn chân/vây/chi tiết đứng rời ở tầng 1 mà tầng 2 không bắc cầu).");
+  lines.push("- Mọi viên tầng z > 0 nên tựa tối thiểu 2 nút lên tầng z - 1 (1 nút chỉ cảnh báo bám yếu, 0 nút bị chặn), không tạo ô lẻ 1x1.");
+  lines.push("- Chỉ dùng màu hợp lệ theo từng cỡ gạch (2x6: navy/coral/lime; 2x4: magenta/sky/teal; 2x2: coral/lime/cream/navy; 1x2: magenta/teal/cream/sky; chassis-2x6: teal/magenta). Không dùng \"grey\" trong boxes.");
+  lines.push("- Với chassis-2x6: cấm đặt gạch/khung khác sát 2 sườn dài có trục trên cùng tầng z (dù gắn hay tháo bánh); hai đầu ngắn và tầng z + 1 phía trên vẫn đặt bình thường.");
+  lines.push("- Trả về đúng 1 code block json copiable.");
+  return lines.join("\n");
+}
+function auditActiveBricks(bricks, layers) {
+  let stepSum = 0;
+  let badColors = 0;
+  const bySize = {};
+  const byKey = {};
+  for (let z = 0; z < layers; z++) {
+    stepSum += bricks.filter(b => b.z === z).length;
+  }
+  for (const br of bricks) {
+    if (!CATALOG[br.type] || !CATALOG[br.type].allowed.includes(br.color)) badColors++;
+    bySize[br.type] = (bySize[br.type] || 0) + 1;
+    const k = `${br.type}|${br.color}`;
+    byKey[k] = (byKey[k] || 0) + 1;
+  }
+  const prepSum = Object.values(byKey).reduce((a, b) => a + b, 0);
+  const wheelCount = countChassisWheels(bricks);
+  const ok = (stepSum === bricks.length) && (prepSum === bricks.length) &&
+             packedResult.floating === 0 && packedResult.overlapErrors === 0 &&
+             (packedResult.detachedCount || 0) === 0 &&
+             !(packedResult.chassisClearanceErrors && packedResult.chassisClearanceErrors.length > 0) &&
+             packedResult.invalidColors === 0 && badColors === 0;
+  return { total: bricks.length, stepSum, prepSum, bySize, wheelCount, ok };
+}
+
+const STATE_KEY = "brick_builder_3d_state_v1";
+const DRAFT_KEY = "brick_builder_3d_draft_v1";
+const WIN_NAME_PREFIX = "BRICK_BUILDER_3D_STATE:";
+const WIN_NAME_MAX_BYTES = 250 * 1024;
+const HASH_MAX_BYTES = 16 * 1024;
+function utf8ByteLength(str) {
+  try {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str).length;
+  } catch (_) {}
+  try {
+    return unescape(encodeURIComponent(str)).length;
+  } catch (_) {
+    return String(str || "").length;
+  }
+}
+function checkLocalStorage() {
+  try {
+    const testKey = "__bb3d_test__";
+    window.localStorage.setItem(testKey, "1");
+    window.localStorage.removeItem(testKey);
+    localStorageAvailable = true;
+    return true;
+  } catch (_) {
+    localStorageAvailable = false;
+    return false;
+  }
+}
+function renderStorageStatus() {
+  const el = document.getElementById("storageStatus");
+  if (!el) return;
+  const srcMap = {
+    hash: "URL #payload=",
+    localStorage: "localStorage",
+    "window.name": "window.name",
+    default: ""
+  };
+  const srcSuffix = srcMap[restoredFrom] ? ` · Đã khôi phục từ ${srcMap[restoredFrom]}.` : "";
+  if (localStorageAvailable) {
+    if (lastSaveLayer === "quota") {
+      el.className = "storage-status blocked";
+      el.textContent = `Bộ nhớ tự động: localStorage đang bật nhưng đã vượt hạn mức lưu trữ — thử fallback window.name / URL #payload=.${srcSuffix}`;
+    } else {
+      el.className = "storage-status";
+      el.textContent = `Bộ nhớ tự động: localStorage đang bật (tự giữ JSON cuối cùng & bản nháp).${srcSuffix}`;
+    }
+  } else {
+    const fb = lastSaveLayer === "window.name"
+      ? "đang lưu tạm qua window.name (< 250KB) & URL #payload= (< 16KB)."
+      : "chỉ giữ tạm qua window.name (< 250KB) / URL #payload= (< 16KB) khi còn hạn mức.";
+    el.className = "storage-status blocked";
+    el.textContent = `Bộ nhớ tự động: localStorage bị trình duyệt/sandbox chặn — ${fb}${srcSuffix}`;
+  }
+}
+function buildStateSnapshot() {
+  return {
+    v: 1,
+    savedAt: Date.now(),
+    payload,
+    inventory,
+    activeLevelIdx,
+    activeStep,
+    activeVariant,
+    showCombinedAB,
+    variantBShifts,
+    checkedPrepKeys,
+    lastPackSignature
+  };
+}
+function syncUrlHashPayload() {
+  try {
+    const encoded = "#payload=" + encodeURIComponent(JSON.stringify(payload));
+    const baseUrl = location.href.split("#")[0];
+    if (utf8ByteLength(encoded) < HASH_MAX_BYTES) {
+      if (location.hash !== encoded && history && history.replaceState) {
+        history.replaceState(null, "", baseUrl + encoded);
+      }
+    } else if (location.hash.startsWith("#payload=") && history && history.replaceState) {
+      history.replaceState(null, "", baseUrl);
+    }
+  } catch (_) {}
+}
+function saveAppState() {
+  let serialized = "";
+  try {
+    serialized = JSON.stringify(buildStateSnapshot());
+  } catch (_) {
+    return;
+  }
+  let savedToLocal = false;
+  let localBlocked = false;
+  try {
+    window.localStorage.setItem(STATE_KEY, serialized);
+    savedToLocal = true;
+    localStorageAvailable = true;
+    lastSaveLayer = "localStorage";
+  } catch (err) {
+    if (err && (err.name === "QuotaExceededError" || err.name === "NS_ERROR_DOM_QUOTA_REACHED")) {
+      localStorageAvailable = true;
+    } else {
+      localStorageAvailable = false;
+      localBlocked = true;
+    }
+  }
+  if (savedToLocal) {
+    try {
+      if (typeof window.name === "string" && window.name.startsWith(WIN_NAME_PREFIX)) {
+        window.name = "";
+      }
+    } catch (_) {}
+  } else {
+    let savedToWin = false;
+    try {
+      const packed = WIN_NAME_PREFIX + serialized;
+      if (utf8ByteLength(packed) < WIN_NAME_MAX_BYTES) {
+        window.name = packed;
+        savedToWin = true;
+        lastSaveLayer = "window.name";
+      }
+    } catch (_) {}
+    if (!savedToWin) lastSaveLayer = localBlocked ? "hash-only" : "quota";
+  }
+  syncUrlHashPayload();
+  renderStorageStatus();
+}
+function scheduleSaveState() {
+  if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+  saveDebounceTimer = setTimeout(() => {
+    saveDebounceTimer = null;
+    saveAppState();
+  }, 120);
+}
+function saveDraft(text) {
+  const prev = localStorageAvailable;
+  try {
+    if (!text) {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } else {
+      window.localStorage.setItem(DRAFT_KEY, text);
+    }
+    localStorageAvailable = true;
+  } catch (_) {
+    localStorageAvailable = false;
+  }
+  if (prev !== localStorageAvailable) renderStorageStatus();
+}
+function loadDraft() {
+  try {
+    const val = window.localStorage.getItem(DRAFT_KEY);
+    localStorageAvailable = true;
+    return typeof val === "string" ? val : "";
+  } catch (_) {
+    localStorageAvailable = false;
+    return "";
+  }
+}
+function clearDraft() {
+  const prev = localStorageAvailable;
+  try {
+    window.localStorage.removeItem(DRAFT_KEY);
+    localStorageAvailable = true;
+  } catch (_) {
+    localStorageAvailable = false;
+  }
+  if (prev !== localStorageAvailable) renderStorageStatus();
+}
+function readHashPayload() {
+  if (!location.hash || !location.hash.startsWith("#payload=")) return null;
+  try {
+    const raw = decodeURIComponent(location.hash.slice(9));
+    const parsed = JSON.parse(raw);
+    if (isValidPayloadObj(parsed)) return parsed;
+  } catch (_) {}
+  return null;
+}
+function readLocalState() {
+  try {
+    const raw = window.localStorage.getItem(STATE_KEY);
+    localStorageAvailable = true;
+    if (!raw) return null;
+    const st = JSON.parse(raw);
+    if (st && isValidPayloadObj(st.payload)) return st;
+  } catch (_) {
+    localStorageAvailable = false;
+  }
+  return null;
+}
+function readWindowNameState() {
+  try {
+    if (typeof window.name !== "string" || !window.name.startsWith(WIN_NAME_PREFIX)) return null;
+    const raw = window.name.slice(WIN_NAME_PREFIX.length);
+    if (!raw) return null;
+    const st = JSON.parse(raw);
+    if (st && isValidPayloadObj(st.payload)) return st;
+  } catch (_) {}
+  return null;
+}
+function applySavedMeta(st) {
+  const defaultInv = Object.assign({ "2x6": 14, "2x4": 20, "2x2": 24, "1x2": 24, "chassis-2x6": 2 }, payload.defaultInventory || {});
+  if (st.inventory && typeof st.inventory === "object") {
+    const cleanInv = Object.assign({}, defaultInv);
+    for (const k of Object.keys(CATALOG)) {
+      if (st.inventory[k] !== undefined && Number.isFinite(Number(st.inventory[k]))) {
+        cleanInv[k] = Math.max(0, Math.round(Number(st.inventory[k])));
+      }
+    }
+    inventory = cleanInv;
+  } else {
+    inventory = defaultInv;
+  }
+  const lvLen = payload.levels.length;
+  activeLevelIdx = (Number.isInteger(st.activeLevelIdx) && st.activeLevelIdx >= 0 && st.activeLevelIdx < lvLen)
+    ? st.activeLevelIdx : 0;
+  activeVariant = st.activeVariant === "B" ? "B" : "A";
+  showCombinedAB = Boolean(st.showCombinedAB);
+  variantBShifts = (st.variantBShifts && typeof st.variantBShifts === "object" && !Array.isArray(st.variantBShifts))
+    ? st.variantBShifts : {};
+  checkedPrepKeys = (st.checkedPrepKeys && typeof st.checkedPrepKeys === "object" && !Array.isArray(st.checkedPrepKeys))
+    ? st.checkedPrepKeys : {};
+  lastPackSignature = typeof st.lastPackSignature === "string" ? st.lastPackSignature : "";
+  activeStep = (Number.isInteger(st.activeStep) && st.activeStep >= 1) ? st.activeStep : 1;
+}
+function restoreInitialState() {
+  checkLocalStorage();
+  const hashPayload = readHashPayload();
+  const lsState = readLocalState();
+  const wnState = readWindowNameState();
+  const savedDraft = loadDraft();
+  const quickTa = document.getElementById("quickJsonInput");
+  if (quickTa && savedDraft) quickTa.value = savedDraft;
+  let shouldResetStep = true;
+  if (hashPayload) {
+    payload = hashPayload;
+    restoredFrom = "hash";
+    const hashStr = JSON.stringify(hashPayload);
+    const matchingState = (lsState && JSON.stringify(lsState.payload) === hashStr)
+      ? lsState
+      : ((wnState && JSON.stringify(wnState.payload) === hashStr) ? wnState : null);
+    if (matchingState) {
+      applySavedMeta(matchingState);
+      shouldResetStep = false;
+      lastSaveLayer = matchingState === lsState ? "localStorage" : "window.name";
+    } else {
+      inventory = Object.assign({ "2x6": 14, "2x4": 20, "2x2": 24, "1x2": 24, "chassis-2x6": 2 }, payload.defaultInventory || {});
+      activeLevelIdx = 0;
+      activeVariant = "A";
+      showCombinedAB = false;
+      variantBShifts = {};
+      checkedPrepKeys = {};
+      lastPackSignature = "";
+      shouldResetStep = true;
+    }
+  } else if (lsState) {
+    payload = lsState.payload;
+    applySavedMeta(lsState);
+    restoredFrom = "localStorage";
+    lastSaveLayer = "localStorage";
+    shouldResetStep = false;
+  } else if (wnState) {
+    payload = wnState.payload;
+    applySavedMeta(wnState);
+    restoredFrom = "window.name";
+    lastSaveLayer = "window.name";
+    shouldResetStep = false;
+  } else {
+    payload = JSON.parse(JSON.stringify(DEFAULT_MODEL_PAYLOAD));
+    inventory = Object.assign({ "2x6": 14, "2x4": 20, "2x2": 24, "1x2": 24, "chassis-2x6": 2 }, payload.defaultInventory || {});
+    restoredFrom = "default";
+    lastSaveLayer = localStorageAvailable ? "localStorage" : "none";
+    shouldResetStep = true;
+  }
+  return shouldResetStep;
+}
+function clearSavedState() {
+  if (saveDebounceTimer) {
+    clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = null;
+  }
+  try {
+    window.localStorage.removeItem(STATE_KEY);
+    window.localStorage.removeItem(DRAFT_KEY);
+    localStorageAvailable = true;
+  } catch (_) {
+    localStorageAvailable = false;
+  }
+  try {
+    if (typeof window.name === "string" && window.name.startsWith(WIN_NAME_PREFIX)) {
+      window.name = "";
+    }
+  } catch (_) {}
+  try {
+    if (location.hash.startsWith("#payload=") && history && history.replaceState) {
+      history.replaceState(null, "", location.href.split("#")[0]);
+    }
+  } catch (_) {}
+  payload = JSON.parse(JSON.stringify(DEFAULT_MODEL_PAYLOAD));
+  inventory = Object.assign({ "2x6": 14, "2x4": 20, "2x2": 24, "1x2": 24, "chassis-2x6": 2 }, payload.defaultInventory || {});
+  activeLevelIdx = 0;
+  activeStep = 1;
+  showAllMode = true;
+  activeVariant = "A";
+  showCombinedAB = false;
+  variantBShifts = {};
+  checkedPrepKeys = {};
+  lastPackSignature = "";
+  restoredFrom = "default";
+  lastSaveLayer = localStorageAvailable ? "localStorage" : "none";
+  document.getElementById("quickJsonInput").value = "";
+  document.getElementById("quickJsonMsg").textContent = "";
+  document.getElementById("fixCopyMsg").textContent = "";
+  rebuildActiveLevel(true);
+  renderStorageStatus();
+  const msgEl = document.getElementById("jsonMsg");
+  if (msgEl) msgEl.textContent = "Đã xóa dữ liệu đã lưu và quay về mô hình mẫu.";
+}
+
+const canvas3d = document.getElementById("canvas3d");
+const ctx3d = canvas3d.getContext("2d");
+function resizeCanvas3d() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas3d.getBoundingClientRect();
+  canvas3d.width = Math.max(1, Math.round(rect.width * dpr));
+  canvas3d.height = Math.max(1, Math.round(rect.height * dpr));
+  ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function setViewportFullscreen(open) {
+  const card = document.querySelector(".viewport-card");
+  const btn = document.getElementById("btnMax3d");
+  if (!card || !btn) return;
+  const next = Boolean(open);
+  const wasOpen = card.classList.contains("fullscreen");
+  card.classList.toggle("fullscreen", next);
+  btn.classList.toggle("on", next);
+  btn.textContent = next ? "✕ Thu nhỏ" : "⛶ Phóng to";
+  btn.setAttribute("aria-label", next ? "Thu nhỏ khung 3D" : "Phóng to khung 3D");
+  document.body.style.overflow = next ? "hidden" : "";
+  if (wasOpen !== next && !(packedResult && hasLinkFailure(packedResult))) {
+    resizeCanvas3d();
+    render3D();
+    requestAnimationFrame(() => {
+      if (packedResult && hasLinkFailure(packedResult)) return;
+      resizeCanvas3d();
+      render3D();
+    });
+  }
+}
+function projectPt(x, y, z, cx, cy, cz, scale, cw, ch) {
+  const dx = x - cx, dy = y - cy, dz = z - cz;
+  const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const rx = dx * cyaw - dy * syaw;
+  const ry = dx * syaw + dy * cyaw;
+  const rz = dz;
+  const sx = rx;
+  const sy = -(ry * sp + rz * cp);
+  const camZ = -ry * cp + rz * sp;
+  return { x: cw / 2 + sx * scale, y: ch / 2 + sy * scale + 10, camZ };
+}
+function drawBrickFace(pts, fill, stroke, lw = 1.0) {
+  ctx3d.beginPath();
+  ctx3d.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx3d.lineTo(pts[i].x, pts[i].y);
+  ctx3d.closePath();
+  ctx3d.fillStyle = fill;
+  ctx3d.fill();
+  if (stroke) {
+    ctx3d.strokeStyle = stroke;
+    ctx3d.lineWidth = lw;
+    ctx3d.lineJoin = "round";
+    ctx3d.stroke();
+  }
+}
+function faceHasExposedCell(br, face, visSet, explode) {
+  if (explode) return true;
+  const z = br.z;
+  if (face === "+Z") {
+    for (let dx = 0; dx < br.w; dx++) {
+      for (let dy = 0; dy < br.d; dy++) {
+        if (!visSet.has(`${br.x + dx},${br.y + dy},${z + 1}`)) return true;
+      }
+    }
+    return false;
+  }
+  if (face === "-Z") {
+    const nz = z - 1;
+    if (nz < 0) return true;
+    for (let dx = 0; dx < br.w; dx++) {
+      for (let dy = 0; dy < br.d; dy++) {
+        if (!visSet.has(`${br.x + dx},${br.y + dy},${nz}`)) return true;
+      }
+    }
+    return false;
+  }
+  if (face === "+X") {
+    const nx = br.x + br.w;
+    for (let dy = 0; dy < br.d; dy++) {
+      if (!visSet.has(`${nx},${br.y + dy},${z}`)) return true;
+    }
+    return false;
+  }
+  if (face === "-X") {
+    const nx = br.x - 1;
+    for (let dy = 0; dy < br.d; dy++) {
+      if (!visSet.has(`${nx},${br.y + dy},${z}`)) return true;
+    }
+    return false;
+  }
+  if (face === "+Y") {
+    const ny = br.y + br.d;
+    for (let dx = 0; dx < br.w; dx++) {
+      if (!visSet.has(`${br.x + dx},${ny},${z}`)) return true;
+    }
+    return false;
+  }
+  if (face === "-Y") {
+    const ny = br.y - 1;
+    for (let dx = 0; dx < br.w; dx++) {
+      if (!visSet.has(`${br.x + dx},${ny},${z}`)) return true;
+    }
+    return false;
+  }
+  return true;
+}
+function boxOccludes(b, a, ex, ey, ez) {
+  const EPS = 1e-6;
+  const axes = [
+    [b.x0 - a.x1, b.x1 - a.x0, ex],
+    [b.y0 - a.y1, b.y1 - a.y0, ey],
+    [b.z0 - a.z1, b.z1 - a.z0, ez]
+  ];
+  let tMin = 0, tMax = Infinity;
+  for (let i = 0; i < 3; i++) {
+    const lo = axes[i][0], hi = axes[i][1], d = axes[i][2];
+    if (Math.abs(d) < EPS) {
+      if (!(lo < -EPS && hi > EPS)) return false;
+    } else {
+      let t1 = lo / d;
+      let t2 = hi / d;
+      if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+      if (t1 > tMin) tMin = t1;
+      if (t2 < tMax) tMax = t2;
+      if (tMax - tMin <= EPS) return false;
+    }
+  }
+  return tMax > EPS && tMin < tMax - EPS;
+}
+function sortBricksExact(bricks, ex, ey, ez, explode, explodeGap, brickHeight) {
+  const n = bricks.length;
+  if (n <= 1) return bricks.slice();
+  const nodes = bricks.map(br => {
+    const z0 = br.z * (1 + explodeGap);
+    const z1 = explode ? (z0 + brickHeight) : (br.z + 1);
+    const cx = br.x + br.w / 2;
+    const cy = br.y + br.d / 2;
+    const cz = (z0 + z1) / 2;
+    return {
+      br,
+      x0: br.x, x1: br.x + br.w,
+      y0: br.y, y1: br.y + br.d,
+      z0, z1,
+      layerKey: ez >= 0 ? br.z : -br.z,
+      camZ: cx * ex + cy * ey + cz * ez
+    };
+  });
+  const adj = Array.from({ length: n }, () => []);
+  const inDeg = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (boxOccludes(nodes[j], nodes[i], ex, ey, ez)) {
+        adj[i].push(j);
+        inDeg[j]++;
+      } else if (boxOccludes(nodes[i], nodes[j], ex, ey, ez)) {
+        adj[j].push(i);
+        inDeg[i]++;
+      }
+    }
+  }
+  const cmpTie = (a, b) => (
+    (nodes[a].layerKey - nodes[b].layerKey) ||
+    (nodes[a].camZ - nodes[b].camZ) ||
+    (nodes[a].br.id - nodes[b].br.id)
+  );
+  const ready = [];
+  for (let i = 0; i < n; i++) {
+    if (inDeg[i] === 0) ready.push(i);
+  }
+  const emitted = new Uint8Array(n);
+  const out = [];
+  while (ready.length > 0) {
+    let bestPos = 0;
+    for (let k = 1; k < ready.length; k++) {
+      if (cmpTie(ready[k], ready[bestPos]) < 0) bestPos = k;
+    }
+    const u = ready.splice(bestPos, 1)[0];
+    emitted[u] = 1;
+    out.push(nodes[u].br);
+    for (const v of adj[u]) {
+      inDeg[v]--;
+      if (inDeg[v] === 0) ready.push(v);
+    }
+  }
+  if (out.length < n) {
+    const rest = [];
+    for (let i = 0; i < n; i++) {
+      if (!emitted[i]) rest.push(i);
+    }
+    rest.sort(cmpTie);
+    for (const idx of rest) out.push(nodes[idx].br);
+  }
+  return out;
+}
+function getPhysicalMetrics() {
+  const phys = (typeof window !== "undefined" && window.BRICK_CATALOG_DATA && window.BRICK_CATALOG_DATA.physical) || {};
+  const unitPitchMm = Number(phys.unitPitchMm) > 0 ? Number(phys.unitPitchMm) : 10;
+  const layerHeightMm = Number(phys.layerHeightMm) > 0 ? Number(phys.layerHeightMm) : 12;
+  const studHeightMm = Number(phys.studHeightMm) > 0 ? Number(phys.studHeightMm) : 6;
+  const layerH = layerHeightMm / unitPitchMm;
+  const studH = studHeightMm / unitPitchMm;
+  const brickHeight = Math.max(0.1, layerH - 0.01);
+  const studR = Number(phys.studRadiusRatio) > 0 ? Number(phys.studRadiusRatio) : 0.29;
+  const explodeGap = Number(phys.explodeGapRatio) > 0 ? Number(phys.explodeGapRatio) : 0.85;
+  const wheelRadius = Number(phys.wheelRadius) > 0 ? Number(phys.wheelRadius) : 0.60;
+  const wheelWidth = Number(phys.wheelWidth) > 0 ? Number(phys.wheelWidth) : 0.36;
+  const wheelGap = Number(phys.wheelGap) >= 0 ? Number(phys.wheelGap) : 0.04;
+  const wheelInset = Number(phys.wheelInset) > 0 ? Number(phys.wheelInset) : 1.20;
+  const axleZ = Number(phys.axleZ) >= 0 ? Number(phys.axleZ) : 0.20;
+  const axleRadius = Number(phys.axleRadius) > 0 ? Number(phys.axleRadius) : 0.14;
+  const axleLength = Number(phys.axleLength) > 0 ? Number(phys.axleLength) : 0.44;
+  return { unitPitchMm, layerHeightMm, studHeightMm, layerH, brickHeight, studH, studR, explodeGap, wheelRadius, wheelWidth, wheelGap, wheelInset, axleZ, axleRadius, axleLength };
+}
+function sortPrimitivesExact(primitives, ex, ey, ez, cyaw, syaw, cp, sp) {
+  const n = primitives.length;
+  if (n <= 1) return primitives.slice();
+  const PAD = 0.02;
+  const nodes = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = primitives[i];
+    const cx = (p.x0 + p.x1) * 0.5;
+    const cy = (p.y0 + p.y1) * 0.5;
+    const cz = (p.z0 + p.z1) * 0.5;
+    let sxMin = Infinity, sxMax = -Infinity, syMin = Infinity, syMax = -Infinity;
+    const xs = [p.x0, p.x1], ys = [p.y0, p.y1], zs = [p.z0, p.z1];
+    for (let xi = 0; xi < 2; xi++) {
+      for (let yi = 0; yi < 2; yi++) {
+        for (let zi = 0; zi < 2; zi++) {
+          const rx = xs[xi] * cyaw - ys[yi] * syaw;
+          const ry = xs[xi] * syaw + ys[yi] * cyaw;
+          const sy = -(ry * sp + zs[zi] * cp);
+          if (rx < sxMin) sxMin = rx;
+          if (rx > sxMax) sxMax = rx;
+          if (sy < syMin) syMin = sy;
+          if (sy > syMax) syMax = sy;
+        }
+      }
+    }
+    nodes[i] = {
+      p,
+      x0: p.x0, x1: p.x1,
+      y0: p.y0, y1: p.y1,
+      z0: p.z0, z1: p.z1,
+      sxMin: sxMin - PAD, sxMax: sxMax + PAD,
+      syMin: syMin - PAD, syMax: syMax + PAD,
+      layerKey: ez >= 0 ? p.zLayer : -p.zLayer,
+      camZ: cx * ex + cy * ey + cz * ez,
+      orderKey: p.orderKey
+    };
+  }
+  const EPS = 1e-6;
+  const adj = Array.from({ length: n }, () => []);
+  const inDeg = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = nodes[i];
+    for (let j = i + 1; j < n; j++) {
+      const b = nodes[j];
+      if (a.p.ownerId === b.p.ownerId) {
+        const isOwnerStudPair = (a.p.kind === "brick" && b.p.kind === "stud") || (a.p.kind === "stud" && b.p.kind === "brick");
+        if (isOwnerStudPair) {
+          const aIsBrick = a.p.kind === "brick";
+          if (ez >= 0) {
+            if (aIsBrick) { adj[i].push(j); inDeg[j]++; }
+            else { adj[j].push(i); inDeg[i]++; }
+          } else {
+            if (aIsBrick) { adj[j].push(i); inDeg[i]++; }
+            else { adj[i].push(j); inDeg[j]++; }
+          }
+          continue;
+        }
+        const aChPart = a.p.kind === "axle" || a.p.kind === "wheel";
+        const bChPart = b.p.kind === "axle" || b.p.kind === "wheel";
+        if ((a.p.kind === "brick" && bChPart) || (b.p.kind === "brick" && aChPart)) {
+          const partNode = aChPart ? a : b;
+          const partIsA = aChPart;
+          const eyeAxis = partNode.p.axis === "y" ? ey : ex;
+          if (Math.abs(eyeAxis) > EPS) {
+            const isNear = (partNode.p.isNegSide && eyeAxis < 0) || (!partNode.p.isNegSide && eyeAxis > 0);
+            if (isNear) {
+              if (partIsA) { adj[j].push(i); inDeg[i]++; }
+              else { adj[i].push(j); inDeg[j]++; }
+            } else {
+              if (partIsA) { adj[i].push(j); inDeg[j]++; }
+              else { adj[j].push(i); inDeg[i]++; }
+            }
+            continue;
+          }
+        }
+        if (aChPart && bChPart && a.p.side === b.p.side && a.p.slotIdx === b.p.slotIdx && a.p.kind !== b.p.kind) {
+          const eyeAxis = a.p.axis === "y" ? ey : ex;
+          if (Math.abs(eyeAxis) > EPS) {
+            const isNear = (a.p.isNegSide && eyeAxis < 0) || (!a.p.isNegSide && eyeAxis > 0);
+            const aIsAxle = a.p.kind === "axle";
+            if (isNear) {
+              if (aIsAxle) { adj[i].push(j); inDeg[j]++; }
+              else { adj[j].push(i); inDeg[i]++; }
+            } else {
+              if (aIsAxle) { adj[j].push(i); inDeg[i]++; }
+              else { adj[i].push(j); inDeg[j]++; }
+            }
+            continue;
+          }
+        }
+      }
+      if (a.sxMax <= b.sxMin + EPS || b.sxMax <= a.sxMin + EPS ||
+          a.syMax <= b.syMin + EPS || b.syMax <= a.syMin + EPS) {
+        continue;
+      }
+      if (boxOccludes(b, a, ex, ey, ez)) {
+        adj[i].push(j);
+        inDeg[j]++;
+      } else if (boxOccludes(a, b, ex, ey, ez)) {
+        adj[j].push(i);
+        inDeg[i]++;
+      }
+    }
+  }
+  const cmpTie = (a, b) => (
+    (nodes[a].layerKey - nodes[b].layerKey) ||
+    (nodes[a].camZ - nodes[b].camZ) ||
+    (nodes[a].orderKey - nodes[b].orderKey)
+  );
+  const ready = [];
+  for (let i = 0; i < n; i++) {
+    if (inDeg[i] === 0) ready.push(i);
+  }
+  const emitted = new Uint8Array(n);
+  const out = [];
+  while (ready.length > 0) {
+    let bestPos = 0;
+    for (let k = 1; k < ready.length; k++) {
+      if (cmpTie(ready[k], ready[bestPos]) < 0) bestPos = k;
+    }
+    const u = ready.splice(bestPos, 1)[0];
+    emitted[u] = 1;
+    out.push(nodes[u].p);
+    for (const v of adj[u]) {
+      inDeg[v]--;
+      if (inDeg[v] === 0) ready.push(v);
+    }
+  }
+  if (out.length < n) {
+    const rest = [];
+    for (let i = 0; i < n; i++) {
+      if (!emitted[i]) rest.push(i);
+    }
+    rest.sort(cmpTie);
+    for (const idx of rest) out.push(nodes[idx].p);
+  }
+  return out;
+}
+function drawStud(vx, vy, z1, hex, isDark, isLight, scale, sp, P, studH = 0.6, studR = 0.29) {
+  const sBot = P(vx + 0.5, vy + 0.5, z1);
+  const sTop = P(vx + 0.5, vy + 0.5, z1 + studH);
+  const rx = Math.max(1.8, scale * studR);
+  const ry = rx * Math.abs(sp);
+  const sideH = Math.max(0, sBot.y - sTop.y);
+  const bodyFill = isDark ? mixWithWhite(hex, 0.04) : shadeHex(hex, 0.86);
+  const capFill = isDark ? mixWithWhite(hex, 0.26) : (isLight ? shadeHex(hex, 0.99) : shadeHex(hex, 1.14));
+  const strokeCol = isLight ? "rgba(51,65,85,0.58)" : (isDark ? "rgba(255,255,255,0.32)" : "rgba(15,23,42,0.34)");
+  const capLw = isLight ? 0.9 : 0.75;
+  if (sideH > 0.2) {
+    ctx3d.fillStyle = bodyFill;
+    if (ry > 0.25) {
+      ctx3d.beginPath();
+      ctx3d.ellipse(sBot.x, sBot.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx3d.fill();
+    }
+    ctx3d.fillRect(sTop.x - rx, sTop.y, rx * 2, sideH);
+    ctx3d.fillStyle = isDark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.22)";
+    ctx3d.fillRect(sTop.x - rx * 0.55, sTop.y, Math.max(1, rx * 0.32), sideH);
+    ctx3d.strokeStyle = strokeCol;
+    ctx3d.lineWidth = Math.max(0.55, capLw * 0.8);
+    ctx3d.beginPath();
+    ctx3d.moveTo(sTop.x - rx, sTop.y);
+    ctx3d.lineTo(sBot.x - rx, sBot.y);
+    ctx3d.moveTo(sTop.x + rx, sTop.y);
+    ctx3d.lineTo(sBot.x + rx, sBot.y);
+    ctx3d.stroke();
+  }
+  ctx3d.beginPath();
+  ctx3d.ellipse(sTop.x, sTop.y, rx, Math.max(0.5, ry), 0, 0, Math.PI * 2);
+  ctx3d.fillStyle = capFill;
+  ctx3d.fill();
+  ctx3d.strokeStyle = strokeCol;
+  ctx3d.lineWidth = capLw;
+  ctx3d.stroke();
+}
+function computeGroundLift(bricks, phys) {
+  const liftNeeded = Math.max(0, phys.wheelRadius - phys.axleZ);
+  if (liftNeeded <= 0) return 0;
+  for (const br of (bricks || [])) {
+    if (br && br.type === "chassis-2x6" && br.z === 0) {
+      const wLeft = !(br.wheels && br.wheels.left === false);
+      const wRight = !(br.wheels && br.wheels.right === false);
+      if (wLeft || wRight) return liftNeeded;
+    }
+  }
+  return 0;
+}
+function getChassisPartSpecs(br, zBase, phys) {
+  const wheels = {
+    left: !(br.wheels && br.wheels.left === false),
+    right: !(br.wheels && br.wheels.right === false)
+  };
+  const r = phys.wheelRadius;
+  const wThick = phys.wheelWidth;
+  const wGap = phys.wheelGap;
+  const inset = phys.wheelInset;
+  const axR = phys.axleRadius;
+  const axLen = phys.axleLength;
+  const zCenter = zBase + phys.axleZ;
+  const isRotX = br.rot === "x";
+  const axis = isRotX ? "y" : "x";
+  const uList = isRotX
+    ? [br.x + inset, br.x + br.w - inset]
+    : [br.y + inset, br.y + br.d - inset];
+  const sideDefs = isRotX
+    ? [
+        { side: "left", isNegSide: true, aBody: br.y, aTip: br.y - axLen, w0: br.y - wGap - wThick, w1: br.y - wGap, mounted: wheels.left },
+        { side: "right", isNegSide: false, aBody: br.y + br.d, aTip: br.y + br.d + axLen, w0: br.y + br.d + wGap, w1: br.y + br.d + wGap + wThick, mounted: wheels.right }
+      ]
+    : [
+        { side: "left", isNegSide: true, aBody: br.x, aTip: br.x - axLen, w0: br.x - wGap - wThick, w1: br.x - wGap, mounted: wheels.left },
+        { side: "right", isNegSide: false, aBody: br.x + br.w, aTip: br.x + br.w + axLen, w0: br.x + br.w + wGap, w1: br.x + br.w + wGap + wThick, mounted: wheels.right }
+      ];
+  const axles = [];
+  const wheelSpecs = [];
+  sideDefs.forEach((sd, sIdx) => {
+    const aa0 = Math.min(sd.aBody, sd.aTip);
+    const aa1 = Math.max(sd.aBody, sd.aTip);
+    uList.forEach((u, uIdx) => {
+      const slotIdx = sIdx * 2 + uIdx;
+      axles.push({
+        side: sd.side,
+        slotIdx,
+        isNegSide: sd.isNegSide,
+        axis,
+        uCenter: u,
+        zCenter,
+        r: axR,
+        aBody: sd.aBody,
+        aTip: sd.aTip,
+        x0: axis === "y" ? u - axR : aa0,
+        x1: axis === "y" ? u + axR : aa1,
+        y0: axis === "y" ? aa0 : u - axR,
+        y1: axis === "y" ? aa1 : u + axR,
+        z0: zCenter - axR,
+        z1: zCenter + axR
+      });
+      if (sd.mounted) {
+        wheelSpecs.push({
+          side: sd.side,
+          slotIdx,
+          isNegSide: sd.isNegSide,
+          axis,
+          uCenter: u,
+          zCenter,
+          r,
+          aInner: sd.isNegSide ? sd.w1 : sd.w0,
+          aOuter: sd.isNegSide ? sd.w0 : sd.w1,
+          x0: axis === "y" ? u - r : sd.w0,
+          x1: axis === "y" ? u + r : sd.w1,
+          y0: axis === "y" ? sd.w0 : u - r,
+          y1: axis === "y" ? sd.w1 : u + r,
+          z0: zCenter - r,
+          z1: zCenter + r
+        });
+      }
+    });
+  });
+  const hGap = 0.02;
+  const hitches = isRotX
+    ? [
+        { x0: br.x + br.w + hGap, x1: br.x + br.w + hGap + 0.26, y0: br.y + 0.76, y1: br.y + 1.24, z0: zBase + 0.28, z1: zBase + 0.62, shape: "pin" },
+        { x0: br.x - hGap - 0.28, x1: br.x - hGap, y0: br.y + 0.68, y1: br.y + 1.32, z0: zBase + 0.26, z1: zBase + 0.64, shape: "clip" }
+      ]
+    : [
+        { x0: br.x + 0.76, x1: br.x + 1.24, y0: br.y + br.d + hGap, y1: br.y + br.d + hGap + 0.26, z0: zBase + 0.28, z1: zBase + 0.62, shape: "pin" },
+        { x0: br.x + 0.68, x1: br.x + 1.32, y0: br.y - hGap - 0.28, y1: br.y - hGap, z0: zBase + 0.26, z1: zBase + 0.64, shape: "clip" }
+      ];
+  return { axles, wheels: wheelSpecs, hitches };
+}
+function drawPoly3D(pts, fill, stroke, lw = 0.9) {
+  ctx3d.beginPath();
+  ctx3d.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx3d.lineTo(pts[i].x, pts[i].y);
+  ctx3d.closePath();
+  ctx3d.fillStyle = fill;
+  ctx3d.fill();
+  if (stroke) {
+    ctx3d.strokeStyle = stroke;
+    ctx3d.lineWidth = lw;
+    ctx3d.lineJoin = "round";
+    ctx3d.stroke();
+  }
+}
+function drawWheelCap3D(axis, aCoord, uCenter, zCenter, r, P, scale) {
+  const N = 24;
+  const buildRing = (rad) => {
+    const arr = new Array(N);
+    for (let i = 0; i < N; i++) {
+      const ang = (i * Math.PI * 2) / N;
+      const du = Math.cos(ang) * rad;
+      const dz = Math.sin(ang) * rad;
+      arr[i] = axis === "y"
+        ? P(uCenter + du, aCoord, zCenter + dz)
+        : P(aCoord, uCenter + du, zCenter + dz);
+    }
+    return arr;
+  };
+  const lwMain = Math.max(0.5, Math.min(1.15, scale * 0.032));
+  const lwSub = Math.max(0.4, Math.min(0.85, scale * 0.022));
+  drawPoly3D(buildRing(r), "#8a8f96", "#334155", lwMain);
+  drawPoly3D(buildRing(r * 0.58), "#cbd5e1", "#475569", lwSub);
+  drawPoly3D(buildRing(r * 0.22), "#334155", "#1e293b", lwSub);
+}
+function drawAxle3D(prim, eyeX, eyeY, eyeZ, P, scale) {
+  const N = 16;
+  const axis = prim.axis;
+  const r = prim.r;
+  const uCenter = prim.uCenter;
+  const zCenter = prim.zCenter;
+  const aBody = prim.aBody;
+  const aTip = prim.aTip;
+  const ringBody = new Array(N);
+  const ringTip = new Array(N);
+  for (let i = 0; i < N; i++) {
+    const ang = (i * Math.PI * 2) / N;
+    const du = Math.cos(ang) * r;
+    const dz = Math.sin(ang) * r;
+    if (axis === "y") {
+      ringBody[i] = P(uCenter + du, aBody, zCenter + dz);
+      ringTip[i] = P(uCenter + du, aTip, zCenter + dz);
+    } else {
+      ringBody[i] = P(aBody, uCenter + du, zCenter + dz);
+      ringTip[i] = P(aTip, uCenter + du, zCenter + dz);
+    }
+  }
+  const quads = [];
+  for (let i = 0; i < N; i++) {
+    const ni = (i + 1) % N;
+    const midAng = ((i + 0.5) * Math.PI * 2) / N;
+    const nu = Math.cos(midAng);
+    const nz = Math.sin(midAng);
+    const dot = (axis === "y" ? nu * eyeX : nu * eyeY) + nz * eyeZ;
+    if (dot < -0.15) continue;
+    const camZ = (ringBody[i].camZ + ringBody[ni].camZ + ringTip[i].camZ + ringTip[ni].camZ) * 0.25;
+    const lit = Math.max(0, Math.min(1, 0.45 + 0.45 * nz + 0.12 * nu));
+    const cr = Math.round(88 + 56 * lit);
+    const cg = Math.round(98 + 56 * lit);
+    const cb = Math.round(112 + 54 * lit);
+    const fill = `rgb(${cr},${cg},${cb})`;
+    quads.push({ pts: [ringBody[i], ringBody[ni], ringTip[ni], ringTip[i]], fill, camZ });
+  }
+  quads.sort((a, b) => a.camZ - b.camZ);
+  const lw = Math.max(0.35, Math.min(0.65, scale * 0.015));
+  for (const q of quads) drawPoly3D(q.pts, q.fill, q.fill, lw);
+  const eyeAxis = axis === "y" ? eyeY : eyeX;
+  const tipFacing = prim.isNegSide ? (eyeAxis < 0) : (eyeAxis > 0);
+  if (tipFacing) {
+    drawPoly3D(ringTip, "#cbd5e1", "#475569", Math.max(0.45, Math.min(0.95, scale * 0.025)));
+  }
+}
+function drawWheel3D(prim, eyeX, eyeY, eyeZ, P, scale) {
+  const N = 24;
+  const axis = prim.axis; // "y" when chassis rot === "x", "x" when chassis rot === "y"
+  const r = prim.r;
+  const uCenter = prim.uCenter;
+  const zCenter = prim.zCenter;
+  const aInner = prim.aInner;
+  const aOuter = prim.aOuter;
+  const eyeAxis = axis === "y" ? eyeY : eyeX;
+  const outerFacing = prim.isNegSide ? (eyeAxis < 0) : (eyeAxis > 0);
+  const innerFacing = !outerFacing && Math.abs(eyeAxis) > 1e-4;
+  if (innerFacing) {
+    drawWheelCap3D(axis, aInner, uCenter, zCenter, r, P, scale);
+  }
+  const ringIn = new Array(N);
+  const ringOut = new Array(N);
+  for (let i = 0; i < N; i++) {
+    const ang = (i * Math.PI * 2) / N;
+    const du = Math.cos(ang) * r;
+    const dz = Math.sin(ang) * r;
+    if (axis === "y") {
+      ringIn[i] = P(uCenter + du, aInner, zCenter + dz);
+      ringOut[i] = P(uCenter + du, aOuter, zCenter + dz);
+    } else {
+      ringIn[i] = P(aInner, uCenter + du, zCenter + dz);
+      ringOut[i] = P(aOuter, uCenter + du, zCenter + dz);
+    }
+  }
+  const quads = [];
+  for (let i = 0; i < N; i++) {
+    const ni = (i + 1) % N;
+    const midAng = ((i + 0.5) * Math.PI * 2) / N;
+    const nu = Math.cos(midAng);
+    const nz = Math.sin(midAng);
+    const dot = (axis === "y" ? nu * eyeX : nu * eyeY) + nz * eyeZ;
+    if (dot < -0.15) continue;
+    const camZ = (ringIn[i].camZ + ringIn[ni].camZ + ringOut[i].camZ + ringOut[ni].camZ) * 0.25;
+    const lit = Math.max(0, Math.min(1, 0.45 + 0.45 * nz + 0.15 * nu));
+    const rib = (i % 2 === 0) ? 0.92 : 1.04;
+    const cr = Math.round(Math.max(58, Math.min(125, (79 + 26 * lit) * rib)));
+    const cg = Math.round(Math.max(64, Math.min(132, (86 + 26 * lit) * rib)));
+    const cb = Math.round(Math.max(72, Math.min(142, (95 + 27 * lit) * rib)));
+    const fill = `rgb(${cr},${cg},${cb})`;
+    quads.push({ pts: [ringIn[i], ringIn[ni], ringOut[ni], ringOut[i]], fill, camZ });
+  }
+  quads.sort((a, b) => a.camZ - b.camZ);
+  const seamLw = Math.max(0.35, Math.min(0.65, scale * 0.015));
+  for (const q of quads) {
+    drawPoly3D(q.pts, q.fill, q.fill, seamLw);
+  }
+  if (outerFacing) {
+    drawWheelCap3D(axis, aOuter, uCenter, zCenter, r, P, scale);
+  }
+}
+function drawHitch3D(prim, eyeX, eyeY, eyeZ, P, scale) {
+  const { x0, x1, y0, y1, z0, z1, hex, isDark, shape } = prim;
+  const v000 = P(x0,y0,z0), v100 = P(x1,y0,z0), v110 = P(x1,y1,z0), v010 = P(x0,y1,z0);
+  const v001 = P(x0,y0,z1), v101 = P(x1,y0,z1), v111 = P(x1,y1,z1), v011 = P(x0,y1,z1);
+  const stroke = isDark ? "rgba(255,255,255,0.28)" : "rgba(15,23,42,0.45)";
+  const lw = Math.max(0.5, Math.min(0.9, scale * 0.024));
+  if (eyeY < 0) drawBrickFace([v000, v100, v101, v001], brickFaceColor(hex, 0.88, isDark), stroke, lw);
+  if (eyeY > 0) drawBrickFace([v010, v110, v111, v011], brickFaceColor(hex, 0.76, isDark), stroke, lw);
+  if (eyeX < 0) drawBrickFace([v000, v010, v011, v001], brickFaceColor(hex, 0.82, isDark), stroke, lw);
+  if (eyeX > 0) drawBrickFace([v100, v110, v111, v101], brickFaceColor(hex, 0.94, isDark), stroke, lw);
+  if (eyeZ < 0) drawBrickFace([v000, v100, v110, v010], brickFaceColor(hex, 0.72, isDark), stroke, lw);
+  if (eyeZ >= 0) {
+    drawBrickFace([v001, v101, v111, v011], brickFaceColor(hex, 1.04, isDark), stroke, lw);
+    if (shape === "clip") {
+      const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
+      const hx = (x1 - x0) * 0.28, hy = (y1 - y0) * 0.28;
+      drawBrickFace(
+        [P(mx-hx,my-hy,z1+0.005), P(mx+hx,my-hy,z1+0.005), P(mx+hx,my+hy,z1+0.005), P(mx-hx,my+hy,z1+0.005)],
+        "#e2e8f0", stroke, lw * 0.8
+      );
+    }
+  }
+}
+function render3D() {
+  if (!packedResult) return;
+  const rect = canvas3d.getBoundingClientRect();
+  const cw = rect.width, ch = rect.height;
+  ctx3d.clearRect(0, 0, cw, ch);
+  const activeBricks = getActiveBricks();
+  const b = packedResult.bounds;
+  const maxLayer = showAllMode ? packedResult.layers : activeStep;
+  const visibleBricks = activeBricks.filter(br => br.z < maxLayer);
+  const phys = getPhysicalMetrics();
+  const layerH = phys.layerH;
+  const brickHeight = phys.brickHeight;
+  const studH = phys.studH;
+  const studR = phys.studR;
+  const gap = cam.explode ? phys.explodeGap : 0;
+  const layerStep = layerH + gap;
+  const groundLift = computeGroundLift(activeBricks, phys);
+  const hasChassis = activeBricks.some(br => br.type === "chassis-2x6");
+  const sidePad = hasChassis ? (Math.max(phys.wheelGap + phys.wheelWidth, phys.axleLength) + 0.06) : 0;
+  const spanX = (b.maxX - b.minX + 1) + sidePad * 2;
+  const spanY = (b.maxY - b.minY + 1) + sidePad * 2;
+  const spanZ = groundLift + packedResult.layers * layerStep + studH;
+  const maxSpan = Math.max(spanX, spanY, spanZ, 5);
+  const scale = (Math.min(cw, ch) * 0.62 / maxSpan) * cam.zoom;
+  const cx = (b.minX + b.maxX + 1) / 2;
+  const cy = (b.minY + b.maxY + 1) / 2;
+  const cz = spanZ / 2;
+  const P = (x,y,z) => projectPt(x,y,z, cx, cy, cz, scale, cw, ch);
+  const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const eyeX = -syaw * cp, eyeY = -cyaw * cp, eyeZ = sp;
+  if (eyeZ < 0) {
+    ctx3d.strokeStyle = "rgba(15,23,42,0.08)";
+    ctx3d.setLineDash([4, 4]);
+  } else {
+    ctx3d.strokeStyle = "rgba(15,23,42,0.11)";
+    ctx3d.setLineDash([]);
+  }
+  ctx3d.lineWidth = 1;
+  const gx0 = b.minX - 1, gx1 = b.maxX + 2, gy0 = b.minY - 1, gy1 = b.maxY + 2;
+  for (let gx = gx0; gx <= gx1; gx++) {
+    const p1 = P(gx, gy0, 0), p2 = P(gx, gy1, 0);
+    ctx3d.beginPath(); ctx3d.moveTo(p1.x, p1.y); ctx3d.lineTo(p2.x, p2.y); ctx3d.stroke();
+  }
+  for (let gy = gy0; gy <= gy1; gy++) {
+    const p1 = P(gx0, gy, 0), p2 = P(gx1, gy, 0);
+    ctx3d.beginPath(); ctx3d.moveTo(p1.x, p1.y); ctx3d.lineTo(p2.x, p2.y); ctx3d.stroke();
+  }
+  ctx3d.setLineDash([]);
+  const visSet = new Set();
+  for (const br of visibleBricks) {
+    for (let dx = 0; dx < br.w; dx++) {
+      for (let dy = 0; dy < br.d; dy++) {
+        visSet.add(`${br.x + dx},${br.y + dy},${br.z}`);
+      }
+    }
+  }
+  const detachedIds = packedResult.detachedIds || new Set();
+  const primitives = [];
+  for (const br of visibleBricks) {
+    const zBase = groundLift + br.z * layerStep;
+    const z0 = zBase;
+    const z1 = zBase + brickHeight;
+    const hex = cam.realColors ? COLORS[br.color].hex : SIZE_COLORS[br.type];
+    const isDark = isDarkBrick(hex);
+    const isLight = isLightBrick(hex);
+    const isDim = !showAllMode && br.z < maxLayer - 1;
+    const isHighlight = !showAllMode && br.z === maxLayer - 1;
+    const isDetached = detachedIds.has(br.id);
+    primitives.push({
+      kind: "brick",
+      ownerId: br.id,
+      orderKey: br.id * 100,
+      zLayer: br.z,
+      x0: br.x, x1: br.x + br.w,
+      y0: br.y, y1: br.y + br.d,
+      z0, z1,
+      br, zBase, hex, isDark, isLight, isDim, isHighlight, isDetached
+    });
+    let studIdx = 0;
+    for (let dx = 0; dx < br.w; dx++) {
+      for (let dy = 0; dy < br.d; dy++) {
+        const vx = br.x + dx, vy = br.y + dy;
+        if (cam.explode || !visSet.has(`${vx},${vy},${br.z + 1}`)) {
+          studIdx++;
+          primitives.push({
+            kind: "stud",
+            ownerId: br.id,
+            orderKey: br.id * 100 + studIdx,
+            zLayer: br.z + 0.45,
+            x0: vx + 0.5 - studR, x1: vx + 0.5 + studR,
+            y0: vy + 0.5 - studR, y1: vy + 0.5 + studR,
+            z0: z1, z1: z1 + studH,
+            vx, vy, hex, isDark, isLight, isDim
+          });
+        }
+      }
+    }
+    if (br.type === "chassis-2x6") {
+      const specs = getChassisPartSpecs(br, zBase, phys);
+      specs.axles.forEach((ax) => {
+        primitives.push(Object.assign({
+          kind: "axle",
+          ownerId: br.id,
+          orderKey: br.id * 100 + 40 + ax.slotIdx,
+          zLayer: br.z,
+          isDim
+        }, ax));
+      });
+      specs.wheels.forEach((wd) => {
+        primitives.push(Object.assign({
+          kind: "wheel",
+          ownerId: br.id,
+          orderKey: br.id * 100 + 50 + wd.slotIdx,
+          zLayer: br.z,
+          isDim
+        }, wd));
+      });
+      specs.hitches.forEach((hd, hi) => {
+        primitives.push(Object.assign({
+          kind: "hitch",
+          ownerId: br.id,
+          orderKey: br.id * 100 + 60 + hi,
+          zLayer: br.z,
+          hex, isDark, isDim
+        }, hd));
+      });
+    }
+  }
+  const sortedPrimitives = sortPrimitivesExact(primitives, eyeX, eyeY, eyeZ, cyaw, syaw, cp, sp);
+  for (const prim of sortedPrimitives) {
+    if (prim.kind === "stud") {
+      ctx3d.save();
+      if (prim.isDim) ctx3d.globalAlpha = 0.28;
+      drawStud(prim.vx, prim.vy, prim.z0, prim.hex, prim.isDark, prim.isLight, scale, sp, P, studH, studR);
+      ctx3d.restore();
+      continue;
+    }
+    if (prim.kind === "axle") {
+      ctx3d.save();
+      if (prim.isDim) ctx3d.globalAlpha = 0.28;
+      drawAxle3D(prim, eyeX, eyeY, eyeZ, P, scale);
+      ctx3d.restore();
+      continue;
+    }
+    if (prim.kind === "wheel") {
+      ctx3d.save();
+      if (prim.isDim) ctx3d.globalAlpha = 0.28;
+      drawWheel3D(prim, eyeX, eyeY, eyeZ, P, scale);
+      ctx3d.restore();
+      continue;
+    }
+    if (prim.kind === "hitch") {
+      ctx3d.save();
+      if (prim.isDim) ctx3d.globalAlpha = 0.28;
+      drawHitch3D(prim, eyeX, eyeY, eyeZ, P, scale);
+      ctx3d.restore();
+      continue;
+    }
+    const br = prim.br;
+    const zBase = prim.zBase;
+    const z0 = prim.z0;
+    const z1 = prim.z1;
+    const x0 = prim.x0, x1 = prim.x1;
+    const y0 = prim.y0, y1 = prim.y1;
+    const hex = prim.hex;
+    const isDark = prim.isDark;
+    const isLight = prim.isLight;
+    const isHighlight = prim.isHighlight;
+    const isDim = prim.isDim;
+    const isDetached = prim.isDetached;
+    const sideStroke = isDetached
+      ? "rgba(220,38,38,0.92)"
+      : (isHighlight
+        ? "rgba(2,132,199,0.88)"
+        : (isLight ? "rgba(51,65,85,0.62)" : (isDark ? "rgba(255,255,255,0.24)" : "rgba(15,23,42,0.34)")));
+    const sideLw = (isDetached || isHighlight) ? 1.35 : (isLight ? 1.1 : 0.9);
+    const topStroke = isDetached
+      ? "#dc2626"
+      : (isHighlight
+        ? "#0284c7"
+        : (isLight ? "rgba(51,65,85,0.82)" : (isDark ? "rgba(255,255,255,0.38)" : "rgba(15,23,42,0.52)")));
+    const topLw = (isDetached || isHighlight) ? 1.9 : (isLight ? 1.3 : 1.0);
+    ctx3d.save();
+    if (isDim) ctx3d.globalAlpha = 0.28;
+    const v000 = P(x0,y0,z0), v100 = P(x1,y0,z0), v110 = P(x1,y1,z0), v010 = P(x0,y1,z0);
+    const v001 = P(x0,y0,z1), v101 = P(x1,y0,z1), v111 = P(x1,y1,z1), v011 = P(x0,y1,z1);
+    if (eyeY < 0 && faceHasExposedCell(br, "-Y", visSet, cam.explode)) {
+      drawBrickFace([v000, v100, v101, v001], brickFaceColor(hex, 0.90, isDark), sideStroke, sideLw);
+    }
+    if (eyeY > 0 && faceHasExposedCell(br, "+Y", visSet, cam.explode)) {
+      drawBrickFace([v010, v110, v111, v011], brickFaceColor(hex, 0.78, isDark), sideStroke, sideLw);
+    }
+    if (eyeX < 0 && faceHasExposedCell(br, "-X", visSet, cam.explode)) {
+      drawBrickFace([v000, v010, v011, v001], brickFaceColor(hex, 0.83, isDark), sideStroke, sideLw);
+    }
+    if (eyeX > 0 && faceHasExposedCell(br, "+X", visSet, cam.explode)) {
+      drawBrickFace([v100, v110, v111, v101], brickFaceColor(hex, 0.95, isDark), sideStroke, sideLw);
+    }
+    if (eyeZ < 0 && faceHasExposedCell(br, "-Z", visSet, cam.explode)) {
+      drawBrickFace([v000, v100, v110, v010], brickFaceColor(hex, 0.74, isDark), sideStroke, sideLw);
+      if (eyeZ < -0.08 && scale >= 12) {
+        const botRx = Math.max(2.0, scale * 0.27);
+        const botRy = Math.max(1.0, botRx * Math.abs(sp));
+        ctx3d.strokeStyle = isDark ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,0.18)";
+        ctx3d.lineWidth = 0.85;
+        for (let dx = 0; dx < br.w; dx++) {
+          for (let dy = 0; dy < br.d; dy++) {
+            const vx = br.x + dx, vy = br.y + dy;
+            if (cam.explode || br.z === 0 || !visSet.has(`${vx},${vy},${br.z - 1}`)) {
+              const bp = P(vx + 0.5, vy + 0.5, z0);
+              ctx3d.beginPath();
+              ctx3d.ellipse(bp.x, bp.y, botRx, botRy, 0, 0, Math.PI * 2);
+              ctx3d.stroke();
+            }
+          }
+        }
+      }
+    }
+    if (eyeZ > 0 && faceHasExposedCell(br, "+Z", visSet, cam.explode)) {
+      drawBrickFace([v001, v101, v111, v011], brickFaceColor(hex, isLight ? 1.01 : 1.06, isDark), topStroke, topLw);
+    }
+    ctx3d.restore();
+  }
+  let gx = cw - 34, gy = 74;
+  const gl = 18;
+  const btnMaxEl = document.getElementById("btnMax3d");
+  if (btnMaxEl) {
+    const maxRect = btnMaxEl.getBoundingClientRect();
+    if (maxRect.height > 0) {
+      gy = Math.max(74, Math.round((maxRect.bottom - rect.top) + 28));
+      gx = Math.min(cw - 34, Math.round((maxRect.right - rect.left) - 24));
+    }
+  }
+  const gProj = (ax, ay, az) => {
+    const rx = ax * cyaw - ay * syaw;
+    const ry = ax * syaw + ay * cyaw;
+    return { x: gx + rx * gl, y: gy - (ry * sp + az * cp) * gl };
+  };
+  ctx3d.font = "bold 9px sans-serif";
+  for (const a of [
+    { p: gProj(1,0,0), col: "#dc2626", lbl: "X" },
+    { p: gProj(0,1,0), col: "#16a34a", lbl: "Y" },
+    { p: gProj(0,0,1), col: "#0284c7", lbl: "Z" }
+  ]) {
+    ctx3d.strokeStyle = a.col; ctx3d.lineWidth = 1.6;
+    ctx3d.beginPath(); ctx3d.moveTo(gx, gy); ctx3d.lineTo(a.p.x, a.p.y); ctx3d.stroke();
+    ctx3d.fillStyle = a.col; ctx3d.fillText(a.lbl, a.p.x + 2, a.p.y + 3);
+  }
+}
+function miniWheelSvg() {
+  return `<svg width="36" height="24" viewBox="0 0 36 24" style="flex-shrink:0"><circle cx="18" cy="12" r="9" fill="#69707a" stroke="#334155" stroke-width="1.2"/><circle cx="18" cy="12" r="5.2" fill="#cbd5e1" stroke="#475569" stroke-width="0.9"/><circle cx="18" cy="12" r="2" fill="#334155"/></svg>`;
+}
+function miniBrickSvg(type, colorKey, wheelsOpt) {
+  const c = colorKey ? COLORS[colorKey].hex : SIZE_COLORS[type];
+  const isDark = isDarkBrick(c);
+  const isLight = isLightBrick(c);
+  const isChassis = type === "chassis-2x6";
+  const wLeft = !(wheelsOpt && wheelsOpt.left === false);
+  const wRight = !(wheelsOpt && wheelsOpt.right === false);
+  const cols = type === "2x6" || isChassis ? 6 : type === "2x4" ? 4 : 2;
+  const rows = type === "1x2" ? 1 : 2;
+  const cell = 8, pad = 4;
+  const w = cols * cell + pad * 2, h = rows * cell + pad * 2 + (isChassis ? 12 : 0);
+  const studFill = isDark ? mixWithWhite(c, 0.26) : (isLight ? shadeHex(c, 0.99) : shadeHex(c, 1.12));
+  const studStroke = isLight ? "rgba(51,65,85,0.55)" : (isDark ? "rgba(255,255,255,0.34)" : "rgba(15,23,42,0.32)");
+  const bodyStroke = isLight ? "rgba(51,65,85,0.78)" : "rgba(15,23,42,0.48)";
+  let studs = "";
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      studs += `<circle cx="${pad + i*cell + cell/2}" cy="${pad + (isChassis?6:0) + j*cell + cell/2}" r="2.6" fill="${studFill}" stroke="${studStroke}" stroke-width="0.8"/>`;
+    }
+  }
+  let chassisExtras = "";
+  if (isChassis) {
+    chassisExtras += `<rect x="12.4" y="1" width="2.4" height="6.2" rx="0.8" fill="#64748b" stroke="#334155" stroke-width="0.4"/>`;
+    chassisExtras += `<rect x="41.2" y="1" width="2.4" height="6.2" rx="0.8" fill="#64748b" stroke="#334155" stroke-width="0.4"/>`;
+    chassisExtras += `<rect x="12.4" y="${h-7.2}" width="2.4" height="6.2" rx="0.8" fill="#64748b" stroke="#334155" stroke-width="0.4"/>`;
+    chassisExtras += `<rect x="41.2" y="${h-7.2}" width="2.4" height="6.2" rx="0.8" fill="#64748b" stroke="#334155" stroke-width="0.4"/>`;
+    if (wLeft) {
+      chassisExtras += `<rect x="8.8" y="1.5" width="9.6" height="4" rx="1.2" fill="#69707a" stroke="#334155" stroke-width="0.6"/><rect x="37.6" y="1.5" width="9.6" height="4" rx="1.2" fill="#69707a" stroke="#334155" stroke-width="0.6"/>`;
+    }
+    if (wRight) {
+      chassisExtras += `<rect x="8.8" y="${h-5.5}" width="9.6" height="4" rx="1.2" fill="#69707a" stroke="#334155" stroke-width="0.6"/><rect x="37.6" y="${h-5.5}" width="9.6" height="4" rx="1.2" fill="#69707a" stroke="#334155" stroke-width="0.6"/>`;
+    }
+  }
+  return `<svg width="${Math.max(36,w)}" height="${Math.max(22,h)}" viewBox="0 0 ${w} ${h}" style="flex-shrink:0">${chassisExtras}<rect x="2" y="${isChassis?7:1}" width="${w-4}" height="${rows*cell+pad*2-2}" rx="3" fill="${isDark ? mixWithWhite(c, 0.14) : c}" stroke="${bodyStroke}" stroke-width="${isLight ? 1.3 : 1}"/>${studs}</svg>`;
+}
+function drawSlice2D() {
+  const sc = document.getElementById("sliceCanvas");
+  const ctx = sc.getContext("2d");
+  if (!packedResult) return;
+  const activeBricks = getActiveBricks();
+  const detachedIds = packedResult.detachedIds || new Set();
+  const z = Math.min(packedResult.layers - 1, Math.max(0, activeStep - 1));
+  const b = packedResult.bounds;
+  const cols = b.maxX - b.minX + 1, rows = b.maxY - b.minY + 1;
+  const padLeft = 28, padTop = 26, padRight = 22, padBottom = 18;
+  const cell = Math.max(14, Math.min(34, Math.floor(276 / Math.max(cols, 4)), Math.floor(190 / Math.max(rows, 3))));
+  sc.width = cols * cell + padLeft + padRight;
+  sc.height = rows * cell + padTop + padBottom;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, sc.width, sc.height);
+  ctx.strokeStyle = "rgba(15,23,42,0.14)";
+  ctx.lineWidth = 0.9;
+  for (let i = 0; i <= cols; i++) {
+    ctx.beginPath(); ctx.moveTo(padLeft + i*cell, padTop); ctx.lineTo(padLeft + i*cell, padTop + rows*cell); ctx.stroke();
+  }
+  for (let j = 0; j <= rows; j++) {
+    ctx.beginPath(); ctx.moveTo(padLeft, padTop + j*cell); ctx.lineTo(padLeft + cols*cell, padTop + j*cell); ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(15,23,42,0.34)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(padLeft, padTop, cols * cell, rows * cell);
+  ctx.font = "bold 9px sans-serif";
+  ctx.fillStyle = "#475569";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i < cols; i++) {
+    ctx.fillText(String(b.minX + i), padLeft + (i + 0.5) * cell, padTop - 10);
+  }
+  ctx.textAlign = "right";
+  for (let j = 0; j < rows; j++) {
+    ctx.fillText(String(b.minY + j), padLeft - 6, padTop + (j + 0.5) * cell);
+  }
+  ctx.fillStyle = "#0284c7";
+  ctx.textAlign = "left";
+  ctx.fillText("X→", padLeft + cols * cell + 3, padTop - 10);
+  ctx.textAlign = "center";
+  ctx.fillText("Y↓", padLeft - 12, padTop + rows * cell + 10);
+  if (z > 0) {
+    for (const br of activeBricks.filter(x => x.z === z - 1)) {
+      const rx = padLeft + (br.x - b.minX) * cell, ry = padTop + (br.y - b.minY) * cell;
+      ctx.fillStyle = "rgba(100,116,139,0.12)";
+      ctx.fillRect(rx + 1, ry + 1, br.w * cell - 2, br.d * cell - 2);
+      ctx.strokeStyle = "rgba(15,23,42,0.48)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(rx + 1, ry + 1, br.w * cell - 2, br.d * cell - 2);
+      ctx.setLineDash([]);
+    }
+  }
+  const curBricks = activeBricks.filter(x => x.z === z);
+  curBricks.forEach((br, idx) => {
+    const rx = padLeft + (br.x - b.minX) * cell, ry = padTop + (br.y - b.minY) * cell;
+    const hex = cam.realColors ? COLORS[br.color].hex : SIZE_COLORS[br.type];
+    const isDark = isDarkBrick(hex);
+    const isLight = isLightBrick(hex);
+    const useDarkDot = getLuma(hex) >= 140;
+    const isDetached = detachedIds.has(br.id);
+    if (br.type === "chassis-2x6") {
+      const phys2d = getPhysicalMetrics();
+      const specs2d = getChassisPartSpecs(br, 0, phys2d);
+      ctx.fillStyle = "#64748b";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 0.7;
+      for (const ax of specs2d.axles) {
+        ctx.fillRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+        ctx.strokeRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+      }
+      ctx.fillStyle = "#69707a";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 0.9;
+      for (const wd of specs2d.wheels) {
+        ctx.fillRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+        ctx.strokeRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+      }
+    }
+    ctx.fillStyle = isDark ? mixWithWhite(hex, 0.14) : hex;
+    ctx.fillRect(rx + 1.5, ry + 1.5, br.w * cell - 3, br.d * cell - 3);
+    if (isDetached) {
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([4, 2]);
+      ctx.strokeRect(rx + 1.5, ry + 1.5, br.w * cell - 3, br.d * cell - 3);
+      ctx.setLineDash([]);
+    } else {
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(rx + 1.5, ry + 1.5, br.w * cell - 3, br.d * cell - 3);
+    }
+    for (let dx = 0; dx < br.w; dx++) {
+      for (let dy = 0; dy < br.d; dy++) {
+        ctx.beginPath();
+        ctx.arc(rx + (dx + 0.5) * cell, ry + (dy + 0.5) * cell, cell * 0.21, 0, Math.PI * 2);
+        if (useDarkDot) {
+          ctx.fillStyle = isLight ? "rgba(15,23,42,0.20)" : "rgba(15,23,42,0.16)";
+          ctx.fill();
+          ctx.strokeStyle = isLight ? "rgba(15,23,42,0.48)" : "rgba(15,23,42,0.34)";
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = mixWithWhite(hex, 0.26);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.52)";
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        }
+      }
+    }
+    const brR = Math.max(7, Math.min(9.5, cell * 0.34));
+    const cx = rx + (br.w * cell) / 2;
+    const cy = ry + (br.d * cell) / 2;
+    ctx.fillStyle = isDetached ? "#dc2626" : "#0f172a";
+    ctx.beginPath(); ctx.arc(cx, cy, brR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(idx + 1), cx, cy);
+  });
+}
+
+let payload = JSON.parse(JSON.stringify(DEFAULT_MODEL_PAYLOAD));
+let inventory = Object.assign({}, (window.BRICK_CATALOG_DATA && window.BRICK_CATALOG_DATA.defaultInventory) || { "2x6": 14, "2x4": 20, "2x2": 24, "1x2": 24, "chassis-2x6": 2, "wheel": 8 }, payload.defaultInventory || {});
+let activeLevelIdx = 0;
+let activeStep = 999;
+let showAllMode = true;
+let prepGroupMode = "color";
+let activeVariant = "A";
+let showCombinedAB = false;
+let variantBShifts = {};
+let checkedPrepKeys = {};
+let lastPackSignature = "";
+let packedResult = null;
+let localStorageAvailable = false;
+let restoredFrom = "default";
+let lastSaveLayer = "none";
+let saveDebounceTimer = null;
+let zoomResetTimer = null;
+const MIN_PITCH = -Math.PI / 2;
+const MAX_PITCH = Math.PI / 2;
+const MIN_ZOOM = 0.45;
+const MAX_ZOOM = 6.4;
+const cam = {
+  yaw: 0.72, pitch: 0.56, zoom: 1.0,
+  vx: 0, vy: 0, autoSpin: false, explode: false, realColors: true
+};
+function resetPageZoom() {
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && typeof ae.blur === "function") {
+    try { ae.blur(); } catch (_) {}
+  }
+  try { window.scrollTo(0, 0); } catch (_) {}
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (meta) {
+    const baseContent = meta.getAttribute("content") || "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover";
+    const setMaxScale = (val) => {
+      if (/maximum-scale\s*=/.test(baseContent)) {
+        meta.setAttribute("content", baseContent.replace(/maximum-scale\s*=\s*[\d.]+/, `maximum-scale=${val}`));
+      } else {
+        meta.setAttribute("content", `${baseContent}, maximum-scale=${val}`);
+      }
+    };
+    if (zoomResetTimer) clearTimeout(zoomResetTimer);
+    setMaxScale("1.01");
+    zoomResetTimer = setTimeout(() => {
+      zoomResetTimer = null;
+      setMaxScale("1.0");
+      try { window.scrollTo(0, 0); } catch (_) {}
+      if (!(packedResult && hasLinkFailure(packedResult))) {
+        resizeCanvas3d();
+        render3D();
+      }
+    }, 60);
+  } else if (!(packedResult && hasLinkFailure(packedResult))) {
+    resizeCanvas3d();
+    render3D();
+  }
+}
+function renderZoomBadge() {
+  const badge = document.getElementById("zoomLevelBadge");
+  if (badge) badge.textContent = `${Math.round(cam.zoom * 100)}%`;
+  const btnIn = document.getElementById("btnZoomIn");
+  if (btnIn) btnIn.disabled = cam.zoom >= MAX_ZOOM - 1e-6;
+  const btnOut = document.getElementById("btnZoomOut");
+  if (btnOut) btnOut.disabled = cam.zoom <= MIN_ZOOM + 1e-6;
+}
+function setZoom(next) {
+  cam.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next));
+  renderZoomBadge();
+  render3D();
+}
+function getActiveBricks() {
+  if (!packedResult) return [];
+  return activeVariant === "B" ? packedResult.bricksB : packedResult.bricks;
+}
+async function copyTextSafe(text, taEl, msgEl, okMsg) {
+  const value = String(text || "");
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(value);
+      if (msgEl) msgEl.textContent = okMsg || "Đã copy vào bộ nhớ tạm.";
+      return true;
+    }
+  } catch (_) {}
+  try {
+    if (taEl) {
+      taEl.focus();
+      taEl.select();
+      if (taEl.setSelectionRange) taEl.setSelectionRange(0, value.length);
+      const ok = document.execCommand && document.execCommand("copy");
+      if (ok) {
+        if (msgEl) msgEl.textContent = okMsg || "Đã copy vào bộ nhớ tạm.";
+        return true;
+      }
+    }
+  } catch (_) {}
+  if (msgEl) msgEl.textContent = "Trình duyệt chặn copy tự động — hãy nhấn giữ vào ô văn bản phía trên để chọn tất cả và bấm Sao chép.";
+  return false;
+}
+function setDetailVisibility(visible) {
+  [".viewport-card", ".variant-bar", "#levelStrip", ".tabs"].forEach(sel => {
+    const el = document.querySelector(sel);
+    if (el) el.style.display = visible ? "" : "none";
+  });
+  const activeBtn = document.querySelector(".tab-btn.active");
+  const curTab = activeBtn ? activeBtn.dataset.tab : "prep";
+  document.querySelectorAll(".tab-pane").forEach(p => {
+    if (visible) {
+      p.style.display = "";
+      p.classList.toggle("active", p.id === "tab-" + curTab);
+    } else {
+      p.classList.remove("active");
+      p.style.display = "none";
+    }
+  });
+}
+function renderSwapStrip() {
+  const strip = document.getElementById("swapStrip");
+  if (!packedResult || (activeVariant !== "B" && !showCombinedAB)) {
+    strip.style.display = "none";
+    strip.innerHTML = "";
+    return;
+  }
+  strip.style.display = "flex";
+  const chips = [];
+  for (const [type, cmap] of Object.entries(packedResult.variantBMap || {})) {
+    const canCycle = (packedResult.variantBOptions[type] || 1) > 1;
+    const pairs = Object.entries(cmap).map(([src, tgt]) =>
+      `<span class="swap-pair"><span class="dot" style="background:${COLORS[src].hex}"></span>${COLORS[src].name} → <span class="dot" style="background:${COLORS[tgt].hex}"></span><strong>${COLORS[tgt].name}</strong></span>`
+    ).join("");
+    chips.push(`<button class="swap-chip ${canCycle ? "cycle" : ""}" data-swap-type="${type}" title="${canCycle ? "Chạm để đổi sang phối màu khác cho " + CATALOG[type].label : ""}"><span>${CATALOG[type].label}:</span>${pairs}${canCycle ? `<span class="swap-cycle">↻</span>` : ""}</button>`);
+  }
+  strip.innerHTML = `
+    <div style="font-size:11.5px;color:#92400e;font-weight:700">Bảng đổi màu Bản B (cùng hình dáng & tọa độ, chạm chip có ↻ để đổi màu khác):</div>
+    <div class="swap-chips">${chips.join("")}</div>
+  `;
+  strip.querySelectorAll("[data-swap-type]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.swapType;
+      const optLen = packedResult.variantBOptions[t] || 1;
+      if (optLen <= 1) return;
+      variantBShifts[t] = ((variantBShifts[t] || 0) + 1) % optLen;
+      const vb = buildVariantBData(packedResult.bricks);
+      packedResult.bricksB = vb.bricksB;
+      packedResult.variantBMap = vb.mapByType;
+      packedResult.variantBOptions = vb.optionCountByType;
+      renderAllViews();
+      saveAppState();
+    });
+  });
+}
+function renderPrepChecklist() {
+  const grid = document.getElementById("prepGrid");
+  const isAB = showCombinedAB;
+  const sourceBricks = isAB ? packedResult.bricks.concat(packedResult.bricksB) : getActiveBricks();
+  const scopePrefix = `${isAB ? "AB" : activeVariant}|${prepGroupMode}|`;
+  const groups = new Map();
+  for (const br of sourceBricks) {
+    const k = prepGroupMode === "color" ? `${br.type}|${br.color}` : `${br.type}|ALL`;
+    if (!groups.has(k)) groups.set(k, { key: scopePrefix + k, type: br.type, color: prepGroupMode === "color" ? br.color : null, count: 0 });
+    groups.get(k).count++;
+  }
+  const list = [...groups.values()].sort((a,b) => CATALOG[b.type].studs - CATALOG[a.type].studs || b.count - a.count);
+  const audit = auditActiveBricks(getActiveBricks(), packedResult.layers);
+  const wheelTotal = isAB ? (audit.wheelCount || 0) * 2 : (audit.wheelCount || 0);
+  if (wheelTotal > 0) {
+    list.push({ key: scopePrefix + "wheel|grey", type: "wheel", color: "grey", count: wheelTotal, isWheel: true });
+  }
+  const doneCount = list.filter(g => checkedPrepKeys[g.key]).length;
+  const capSuffix = (!isAB && packedResult.maxBricks > 0) ? ` / tối đa ${packedResult.maxBricks}` : "";
+  const titleTag = isAB ? "Cả 2 bản (A + B)" : `Bản ${activeVariant}`;
+  const wheelHdr = wheelTotal > 0 ? ` + ${wheelTotal} bánh xe` : "";
+  document.getElementById("prepHeader").textContent = `Chuẩn bị ${titleTag}: ${sourceBricks.length} viên${wheelHdr}${capSuffix} (${doneCount}/${list.length} nhóm)`;
+  document.getElementById("prepProgFill").style.width = list.length ? `${Math.round((doneCount / list.length) * 100)}%` : "0%";
+  document.getElementById("btnToggleAB").classList.toggle("on", showCombinedAB);
+  document.getElementById("btnStartBuild").textContent = `Bắt đầu lắp Bản ${activeVariant} (Tầng 1) →`;
+  const detachedCount = packedResult.detachedCount || 0;
+  const sizeSummary = Object.entries(audit.bySize)
+    .sort((a, b) => CATALOG[b[0]].studs - CATALOG[a[0]].studs)
+    .map(([t, c]) => `${t}: ${isAB ? c * 2 : c}`)
+    .join(" · ");
+  const wheelLine = (audit.wheelCount || 0) > 0
+    ? ` · <strong>Bánh xe rời:</strong> ${wheelTotal}`
+    : "";
+  const il = packedResult.interlock || { totalTransitions: 0, lockedLayers: 0, crossLayers: 0, bridgedBricks: 0, sameFootprintBricks: 0 };
+  const hasInterlockWarn = il.totalTransitions >= 3 && il.lockedLayers === 0;
+  const interlockText = il.totalTransitions > 0
+    ? `${il.lockedLayers}/${il.totalTransitions} chuyển tầng khóa mạch · ${il.crossLayers} tầng đảo hướng · ${il.bridgedBricks} viên bắc cầu` + (il.sameFootprintBricks > 0 ? ` · ${il.sameFootprintBricks} viên trùng khuôn tầng dưới` : "")
+    : "Mô hình 1 tầng (chưa có chuyển tầng)";
+  const auditBox = document.getElementById("auditBox");
+  auditBox.className = "audit-box" + (!audit.ok ? " err" : ((packedResult.weak > 0 || hasInterlockWarn) ? " warn" : ""));
+  auditBox.innerHTML = `
+    <div><strong>Đối soát Chuẩn bị ↔ Lắp ghép (Bản ${activeVariant}):</strong> ${audit.prepSum} viên chuẩn bị = ${audit.stepSum} viên trong ${packedResult.layers} tầng · <strong>${packedResult.floating} viên lơ lửng</strong> · <strong>${packedResult.overlapErrors} trùng ô</strong> · <strong>${detachedCount} viên rời thân</strong>${audit.ok ? " ✓" : " ⚠"}</div>
+    <div><strong>Tổng theo cỡ${isAB ? " (gộp A+B)" : ""}:</strong> ${sizeSummary || "0"}${wheelLine}</div>
+    <div><strong>Khóa mạch:</strong> ${interlockText}</div>
+  `;
+  renderSwapStrip();
+  grid.innerHTML = "";
+  for (const g of list) {
+    const isChecked = !!checkedPrepKeys[g.key];
+    const div = document.createElement("div");
+    div.className = "prep-item" + (isChecked ? " checked" : "");
+    const colorText = g.isWheel ? "Xám (rời theo trục)" : (g.color ? COLORS[g.color].name : "Màu tùy ý");
+    const labelText = g.isWheel ? "Bánh xe" : CATALOG[g.type].label;
+    const svgHtml = g.isWheel ? miniWheelSvg() : miniBrickSvg(g.type, g.color, g.type === "chassis-2x6" ? { left: false, right: false } : undefined);
+    div.innerHTML = `
+      <div class="prep-check">${isChecked ? "✓" : ""}</div>
+      ${svgHtml}
+      <div class="prep-info">
+        <div class="prep-name">${labelText}</div>
+        <div class="prep-sub">${colorText}</div>
+      </div>
+      <div class="prep-qty ${isAB ? "ab" : ""}">×${g.count}</div>
+    `;
+    div.addEventListener("click", () => {
+      checkedPrepKeys[g.key] = !checkedPrepKeys[g.key];
+      renderPrepChecklist();
+      saveAppState();
+    });
+    grid.appendChild(div);
+  }
+  const alertsEl = document.getElementById("prepAlerts");
+  if (packedResult.warnings.length) {
+    alertsEl.style.display = "block";
+    alertsEl.innerHTML = packedResult.warnings.map(w => `<li>${w}</li>`).join("");
+  } else {
+    alertsEl.style.display = "none";
+  }
+}
+function renderStepPanel() {
+  const activeBricks = getActiveBricks();
+  const detachedIds = packedResult.detachedIds || new Set();
+  const total = packedResult.layers;
+  const cur = Math.min(total, Math.max(1, activeStep));
+  const slider = document.getElementById("stepSlider");
+  slider.max = total; slider.value = cur;
+  document.getElementById("btnPrevStep").disabled = cur <= 1;
+  document.getElementById("btnNextStep").disabled = cur >= total;
+  const layerBricks = activeBricks.filter(b => b.z === cur - 1);
+  const cumCount = activeBricks.filter(b => b.z <= cur - 1).length;
+  document.getElementById("stepTitle").textContent = showAllMode
+    ? `Toàn bộ Bản ${activeVariant} (${activeBricks.length} viên · ${total} tầng)`
+    : `Bản ${activeVariant} · Tầng ${cur} / ${total}`;
+  document.getElementById("stepDesc").textContent = showAllMode
+    ? `Đang hiện cả mô hình 3D. Danh sách bên dưới là Tầng ${cur} (${layerBricks.length} viên · lũy kế ${cumCount}/${activeBricks.length}).`
+    : `Tầng này: ${layerBricks.length} viên · Lũy kế đã lắp: ${cumCount}/${activeBricks.length} viên`;
+  document.getElementById("btnShowAll").classList.toggle("on", showAllMode);
+  const warnEl = document.getElementById("colorModeWarn");
+  if (!cam.realColors) {
+    warnEl.style.display = "block";
+    warnEl.textContent = "Đang bật chế độ Mã cỡ gạch: màu trên hình 3D/2D chỉ phân biệt cỡ gạch. Hãy nhặt gạch theo đúng TÊN MÀU THẬT ghi ở từng dòng bên dưới.";
+  } else {
+    warnEl.style.display = "none";
+  }
+  document.getElementById("stepParts").innerHTML = layerBricks.map((br, idx) => {
+    const orient = br.w === br.d ? "vuông" : (br.w > br.d ? "ngang" : "dọc");
+    const isDetached = detachedIds.has(br.id);
+    const badges = [];
+    if (isDetached) {
+      badges.push(`<span class="lock-badge detached">rời khỏi thân</span>`);
+    }
+    if ((br.bridgeCount || 0) >= 2) {
+      badges.push(`<span class="lock-badge">khóa ${br.bridgeCount} viên dưới</span>`);
+    }
+    if (br.isCross) {
+      badges.push(`<span class="lock-badge cross">đảo hướng</span>`);
+    }
+    const badgeHtml = badges.length ? `<span class="lock-badges">${badges.join("")}</span>` : "";
+    let wheelNote = "";
+    if (br.type === "chassis-2x6") {
+      const wl = !(br.wheels && br.wheels.left === false);
+      const wr = !(br.wheels && br.wheels.right === false);
+      wheelNote = wl && wr ? " · gắn cả 2 bên (4 bánh)" : (wl ? " · gắn trái (2 bánh)" : (wr ? " · gắn phải (2 bánh)" : " · tháo hết bánh (chỉ trục)"));
+    }
+    return `
+    <div class="step-part-row${isDetached ? " detached" : ""}">
+      <strong style="color:${isDetached ? "var(--danger)" : "var(--accent)"};min-width:20px">#${idx+1}</strong>
+      ${miniBrickSvg(br.type, br.color, br.wheels)}
+      <div class="step-part-body">
+        <strong>${CATALOG[br.type].label}</strong> · <span class="color-dot-inline" style="background:${COLORS[br.color].hex}"></span>${COLORS[br.color].name}${badgeHtml}
+        <div class="muted">${br.part} · ô (x:${br.x}, y:${br.y}) · ${br.w}×${br.d} (${orient})${wheelNote}</div>
+      </div>
+    </div>
+  `;
+  }).join("");
+  drawSlice2D();
+}
+function renderInventory() {
+  const el = document.getElementById("invList");
+  el.innerHTML = "";
+  const activeBricks = getActiveBricks();
+  for (const [type, meta] of Object.entries(CATALOG)) {
+    const used = activeBricks.filter(b => b.type === type).length;
+    const row = document.createElement("div");
+    row.className = "inv-row";
+    const swHtml = meta.allowed.map(c => `<span class="sw" title="${COLORS[c].name}" style="background:${COLORS[c].hex}"></span>`).join("");
+    row.innerHTML = `
+      <div style="min-width:0">
+        <strong>${meta.label}</strong> <span class="muted">(1 bản dùng ${used} · 2 bản ${used * 2})</span>
+        <div class="swatches">${swHtml}</div>
+      </div>
+      <div class="qty-ctrl">
+        <button data-d="-1">-</button>
+        <span>${inventory[type] || 0}</span>
+        <button data-d="1">+</button>
+      </div>
+    `;
+    row.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        inventory[type] = Math.max(0, (inventory[type] || 0) + Number(btn.dataset.d));
+        rebuildActiveLevel(false);
+        saveAppState();
+      });
+    });
+    el.appendChild(row);
+  }
+  const wheelUsed = countChassisWheels(activeBricks);
+  const wheelRow = document.createElement("div");
+  wheelRow.className = "inv-row";
+  wheelRow.innerHTML = `
+    <div style="min-width:0">
+      <strong>Bánh xe</strong> <span class="muted">(1 bản dùng ${wheelUsed} · 2 bản ${wheelUsed * 2})</span>
+      <div class="swatches"><span class="sw" title="Xám (bánh xe rời)" style="background:${(COLORS.grey && COLORS.grey.hex) || "#8a8f96"}"></span></div>
+    </div>
+    <div class="qty-ctrl">
+      <button data-d="-1">-</button>
+      <span>${inventory.wheel !== undefined ? inventory.wheel : 8}</span>
+      <button data-d="1">+</button>
+    </div>
+  `;
+  wheelRow.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const baseVal = inventory.wheel !== undefined ? inventory.wheel : 8;
+      inventory.wheel = Math.max(0, baseVal + Number(btn.dataset.d));
+      rebuildActiveLevel(false);
+      saveAppState();
+    });
+  });
+  el.appendChild(wheelRow);
+}
+function renderLevelStrip() {
+  const strip = document.getElementById("levelStrip");
+  if (!payload.levels || payload.levels.length <= 1) {
+    strip.classList.add("hidden");
+    strip.innerHTML = "";
+    return;
+  }
+  strip.classList.remove("hidden");
+  strip.innerHTML = "";
+  payload.levels.forEach((lv, i) => {
+    const btn = document.createElement("button");
+    btn.className = "lvl-btn" + (i === activeLevelIdx ? " active" : "");
+    btn.innerHTML = `<span class="b">${lv.badge || ("L"+(i+1))}</span><span class="n">${lv.name}</span>`;
+    btn.addEventListener("click", () => {
+      activeLevelIdx = i;
+      checkedPrepKeys = {};
+      variantBShifts = {};
+      rebuildActiveLevel(true);
+      saveAppState();
+    });
+    strip.appendChild(btn);
+  });
+}
+function renderVariantBar() {
+  document.getElementById("btnVarA").classList.toggle("active", activeVariant === "A");
+  document.getElementById("btnVarB").classList.toggle("active", activeVariant === "B");
+  document.getElementById("btnVarB").classList.toggle("vb", activeVariant === "B");
+  document.getElementById("variantHint").textContent = activeVariant === "A"
+    ? "Đang xem Bản A · Màu gốc"
+    : "Đang xem Bản B · Phối màu khác (cùng hình, cùng số gạch từng cỡ)";
+}
+function renderAllViews() {
+  if (!packedResult) return;
+  const pill = document.getElementById("physicsPill");
+  const invalidCard = document.getElementById("invalidJsonCard");
+  const fixPromptBox = document.getElementById("fixPromptBox");
+  const fixCopyMsg = document.getElementById("fixCopyMsg");
+  const linkError = hasLinkFailure(packedResult);
+  if (linkError) {
+    setViewportFullscreen(false);
+    const lv = payload.levels[activeLevelIdx] || payload.levels[0];
+    fixPromptBox.value = buildFixPrompt(payload, lv, packedResult);
+    invalidCard.classList.add("open");
+    pill.className = "status-pill err";
+    pill.textContent = "Chưa thực hiện được";
+    setDetailVisibility(false);
+    return;
+  }
+  invalidCard.classList.remove("open");
+  fixCopyMsg.textContent = "";
+  setDetailVisibility(true);
+  resizeCanvas3d();
+  const activeBricks = getActiveBricks();
+  if (packedResult.overBudget) {
+    pill.className = "status-pill err";
+    pill.textContent = `Vượt ${packedResult.maxBricks} gạch`;
+  } else if (packedResult.warnings.length > 0) {
+    pill.className = "status-pill warn";
+    pill.textContent = "Lưu ý nhẹ";
+  } else {
+    pill.className = "status-pill";
+    pill.textContent = "Vững chắc ✓";
+  }
+  const brickLabel = packedResult.maxBricks > 0
+    ? `${activeBricks.length}/${packedResult.maxBricks} gạch`
+    : `${activeBricks.length} gạch`;
+  document.getElementById("vpStat").textContent = `Bản ${activeVariant} · ${brickLabel} · ${packedResult.layers} tầng`;
+  renderVariantBar();
+  renderLevelStrip();
+  renderPrepChecklist();
+  renderStepPanel();
+  renderInventory();
+  render3D();
+}
+function rebuildActiveLevel(resetStep, opts) {
+  const preserveJsonInput = Boolean(opts && opts.preserveJsonInput);
+  const lv = payload.levels[activeLevelIdx] || payload.levels[0];
+  document.getElementById("modelTitle").textContent = payload.title || "Brick Builder 3D";
+  const subParts = [lv.badge || "", lv.name || "", lv.tagline || payload.subtitle || ""].filter(Boolean);
+  document.getElementById("modelSubtitle").textContent = payload.levels.length <= 1
+    ? (payload.subtitle || subParts.join(" · "))
+    : subParts.join(" · ");
+  packedResult = packLevel(lv);
+  if (packedResult.signature !== lastPackSignature) {
+    checkedPrepKeys = {};
+    lastPackSignature = packedResult.signature;
+  }
+  if (resetStep) { activeStep = 1; showAllMode = true; }
+  else { activeStep = Math.max(1, Math.min(activeStep, packedResult.layers)); }
+  if (!preserveJsonInput) {
+    document.getElementById("jsonInput").value = JSON.stringify(payload, null, 2);
+  }
+  renderAllViews();
+}
+function readJsonFileText(file) {
+  if (file && typeof file.text === "function") {
+    return file.text();
+  }
+  return new Promise((resolve, reject) => {
+    try {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(reader.error || new Error("Không thể đọc file."));
+      reader.readAsText(file, "UTF-8");
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+function syncJsonTextareas(text) {
+  const quickTa = document.getElementById("quickJsonInput");
+  const fullTa = document.getElementById("jsonInput");
+  if (quickTa && quickTa.value !== text) quickTa.value = text;
+  if (fullTa && fullTa.value !== text) fullTa.value = text;
+}
+async function handleJsonFileSelect(fileInput, targetTa, msgEl, closeQuickOnOk) {
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return;
+  try {
+    const text = await readJsonFileText(file);
+    if (!text || !text.trim()) {
+      if (msgEl) msgEl.textContent = "File JSON đang rỗng — mô hình hiện tại vẫn được giữ nguyên.";
+      return;
+    }
+    if (targetTa) targetTa.value = text;
+    syncJsonTextareas(text);
+    saveDraft(text);
+    applyJsonText(text, msgEl, closeQuickOnOk);
+  } catch (err) {
+    if (msgEl) msgEl.textContent = "Không đọc được file JSON: " + (err && err.message ? err.message : String(err));
+  } finally {
+    if (fileInput) fileInput.value = "";
+  }
+}
+function applyJsonText(rawText, msgEl, closeQuickOnOk) {
+  const text = typeof rawText === "string" ? rawText : "";
+  syncJsonTextareas(text);
+  saveDraft(text);
+  try {
+    const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+    if (!cleaned) throw new Error("Chưa có nội dung JSON.");
+    const parsed = JSON.parse(cleaned);
+    const check = validatePayload(parsed);
+    if (!check.ok) throw new Error(check.error);
+    payload = parsed;
+    if (parsed.defaultInventory) inventory = Object.assign({}, inventory, parsed.defaultInventory);
+    activeLevelIdx = 0; activeVariant = "A"; showCombinedAB = false; variantBShifts = {}; checkedPrepKeys = {};
+    restoredFrom = "default";
+    document.getElementById("fixCopyMsg").textContent = "";
+    rebuildActiveLevel(true, { preserveJsonInput: true });
+    saveAppState();
+    if (msgEl) {
+      msgEl.textContent = hasLinkFailure(packedResult)
+        ? "JSON có block không có liên kết — xem yêu cầu sửa bên dưới."
+        : "Đã nạp mô hình thành công!";
+    }
+    if (closeQuickOnOk) toggleQuickDrawer(false);
+    switchTab("prep");
+    resetPageZoom();
+  } catch (err) {
+    if (msgEl) msgEl.textContent = "Lỗi JSON: " + err.message;
+  }
+}
+function toggleQuickDrawer(forceOpen) {
+  const drawer = document.getElementById("quickDrawer");
+  const btn = document.getElementById("btnQuickJson");
+  const next = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+  drawer.classList.toggle("open", next);
+  btn.classList.toggle("on", next);
+  if (next) {
+    const ta = document.getElementById("quickJsonInput");
+    document.getElementById("quickJsonMsg").textContent = ta.value.trim()
+      ? "Đang giữ bản nháp lần trước — bấm Nạp mô hình hoặc Xóa."
+      : "";
+  } else {
+    resetPageZoom();
+  }
+}
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  const blocked = Boolean(packedResult && hasLinkFailure(packedResult));
+  document.querySelectorAll(".tab-pane").forEach(p => {
+    const isTarget = !blocked && p.id === "tab-" + name;
+    p.classList.toggle("active", isTarget);
+    p.style.display = blocked ? "none" : "";
+  });
+  if (!blocked && name === "build") drawSlice2D();
+}
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.getElementById("btnMax3d").addEventListener("click", () => {
+  const card = document.querySelector(".viewport-card");
+  setViewportFullscreen(!card.classList.contains("fullscreen"));
+});
+document.getElementById("btnZoomIn").addEventListener("click", () => {
+  setZoom(cam.zoom * 1.2);
+});
+document.getElementById("btnZoomOut").addEventListener("click", () => {
+  setZoom(cam.zoom / 1.2);
+});
+document.getElementById("zoomLevelBadge").addEventListener("click", () => {
+  setZoom(1.0);
+});
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const card = document.querySelector(".viewport-card");
+    if (card && card.classList.contains("fullscreen")) setViewportFullscreen(false);
+  }
+});
+const quickInputEl = document.getElementById("quickJsonInput");
+const fullJsonInputEl = document.getElementById("jsonInput");
+const quickJsonFileEl = document.getElementById("quickJsonFile");
+const fullJsonFileEl = document.getElementById("jsonFile");
+quickInputEl.addEventListener("input", () => {
+  saveDraft(quickInputEl.value);
+});
+quickInputEl.addEventListener("paste", () => {
+  setTimeout(() => saveDraft(quickInputEl.value), 0);
+});
+fullJsonInputEl.addEventListener("input", () => {
+  saveDraft(fullJsonInputEl.value);
+});
+fullJsonInputEl.addEventListener("paste", () => {
+  setTimeout(() => saveDraft(fullJsonInputEl.value), 0);
+});
+document.getElementById("btnQuickJson").addEventListener("click", () => toggleQuickDrawer());
+document.getElementById("btnCloseQuick").addEventListener("click", () => toggleQuickDrawer(false));
+document.getElementById("btnQuickImport").addEventListener("click", () => {
+  if (quickJsonFileEl) quickJsonFileEl.click();
+});
+quickJsonFileEl.addEventListener("change", () => {
+  handleJsonFileSelect(quickJsonFileEl, quickInputEl, document.getElementById("quickJsonMsg"), true);
+});
+document.getElementById("btnQuickCopy").addEventListener("click", () => {
+  const msg = document.getElementById("quickJsonMsg");
+  if (!quickInputEl.value.trim()) {
+    msg.textContent = "Ô JSON đang trống — chưa có nội dung để copy.";
+    return;
+  }
+  copyTextSafe(quickInputEl.value, quickInputEl, msg, "Đã copy JSON vào bộ nhớ tạm.");
+});
+document.getElementById("btnQuickClear").addEventListener("click", () => {
+  quickInputEl.value = "";
+  clearDraft();
+  quickInputEl.focus();
+  document.getElementById("quickJsonMsg").textContent = "";
+});
+document.getElementById("btnQuickApply").addEventListener("click", () => {
+  applyJsonText(quickInputEl.value, document.getElementById("quickJsonMsg"), true);
+});
+document.getElementById("btnQuickPaste").addEventListener("click", async () => {
+  const msg = document.getElementById("quickJsonMsg");
+  const ta = document.getElementById("quickJsonInput");
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error("not-supported");
+    const txt = await navigator.clipboard.readText();
+    if (!txt || !txt.trim()) {
+      msg.textContent = "Clipboard đang trống. Hãy Copy khung JSON trước rồi bấm lại.";
+      return;
+    }
+    ta.value = txt;
+    saveDraft(txt);
+    applyJsonText(txt, msg, true);
+  } catch (_) {
+    ta.focus();
+    msg.textContent = "Trình duyệt chặn đọc Clipboard tự động — hãy nhấn giữ (hoặc Ctrl+V) để dán vào ô trên rồi bấm Nạp mô hình.";
+  }
+});
+document.getElementById("btnCopyFixPrompt").addEventListener("click", () => {
+  const ta = document.getElementById("fixPromptBox");
+  const msg = document.getElementById("fixCopyMsg");
+  copyTextSafe(ta.value, ta, msg, "Đã copy yêu cầu sửa — hãy dán vào cuộc trò chuyện trước đó để tạo lại JSON.");
+});
+document.getElementById("btnFixPasteNew").addEventListener("click", () => {
+  toggleQuickDrawer(true);
+});
+document.getElementById("btnVarA").addEventListener("click", () => {
+  if (activeVariant === "A") return;
+  activeVariant = "A";
+  renderAllViews();
+  saveAppState();
+});
+document.getElementById("btnVarB").addEventListener("click", () => {
+  if (activeVariant === "B") return;
+  activeVariant = "B";
+  renderAllViews();
+  saveAppState();
+});
+document.getElementById("btnToggleAB").addEventListener("click", () => {
+  showCombinedAB = !showCombinedAB;
+  renderPrepChecklist();
+  saveAppState();
+});
+document.getElementById("prepByColor").addEventListener("click", () => {
+  prepGroupMode = "color";
+  document.getElementById("prepByColor").classList.add("active");
+  document.getElementById("prepBySize").classList.remove("active");
+  renderPrepChecklist();
+});
+document.getElementById("prepBySize").addEventListener("click", () => {
+  prepGroupMode = "size";
+  document.getElementById("prepBySize").classList.add("active");
+  document.getElementById("prepByColor").classList.remove("active");
+  renderPrepChecklist();
+});
+document.getElementById("btnStartBuild").addEventListener("click", () => {
+  showAllMode = false; activeStep = 1; switchTab("build"); renderStepPanel(); render3D(); saveAppState();
+});
+document.getElementById("btnPrevStep").addEventListener("click", () => {
+  showAllMode = false; activeStep = Math.max(1, activeStep - 1); renderStepPanel(); render3D(); saveAppState();
+});
+document.getElementById("btnNextStep").addEventListener("click", () => {
+  showAllMode = false; activeStep = Math.min(packedResult.layers, activeStep + 1); renderStepPanel(); render3D(); saveAppState();
+});
+document.getElementById("stepSlider").addEventListener("input", (e) => {
+  showAllMode = false; activeStep = Number(e.target.value); renderStepPanel(); render3D(); scheduleSaveState();
+});
+document.getElementById("btnShowAll").addEventListener("click", () => {
+  showAllMode = !showAllMode; renderStepPanel(); render3D();
+});
+document.getElementById("btnAutoSpin").addEventListener("click", (e) => {
+  cam.autoSpin = !cam.autoSpin; e.target.classList.toggle("on", cam.autoSpin);
+});
+document.getElementById("btnExplode").addEventListener("click", (e) => {
+  cam.explode = !cam.explode; e.target.classList.toggle("on", cam.explode); render3D();
+});
+document.getElementById("btnColorMode").addEventListener("click", (e) => {
+  cam.realColors = !cam.realColors;
+  e.target.textContent = cam.realColors ? "Màu thật" : "Mã cỡ gạch";
+  e.target.classList.toggle("on", !cam.realColors);
+  render3D(); renderStepPanel();
+});
+document.querySelectorAll("[data-view]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    cam.autoSpin = false; document.getElementById("btnAutoSpin").classList.remove("on");
+    if (btn.dataset.view === "iso") { cam.yaw = 0.72; cam.pitch = 0.56; cam.zoom = 1.0; }
+    if (btn.dataset.view === "front") { cam.yaw = 0; cam.pitch = 0.12; cam.zoom = 1.05; }
+    if (btn.dataset.view === "top") { cam.yaw = 0; cam.pitch = Math.PI / 2; cam.zoom = 1.0; }
+    if (btn.dataset.view === "bottom") { cam.yaw = 0; cam.pitch = -Math.PI / 2; cam.zoom = 1.0; }
+    renderZoomBadge();
+    render3D();
+  });
+});
+document.getElementById("btnResetInv").addEventListener("click", () => {
+  inventory = Object.assign({ "2x6": 14, "2x4": 20, "2x2": 24, "1x2": 24, "chassis-2x6": 2, "wheel": 8 }, payload.defaultInventory || {});
+  rebuildActiveLevel(false);
+  saveAppState();
+});
+document.getElementById("btnImportJson").addEventListener("click", () => {
+  if (fullJsonFileEl) fullJsonFileEl.click();
+});
+fullJsonFileEl.addEventListener("change", () => {
+  handleJsonFileSelect(fullJsonFileEl, fullJsonInputEl, document.getElementById("jsonMsg"), false);
+});
+document.getElementById("btnLoadJson").addEventListener("click", () => {
+  applyJsonText(fullJsonInputEl.value, document.getElementById("jsonMsg"), false);
+});
+document.getElementById("btnCopyJson").addEventListener("click", () => {
+  const msg = document.getElementById("jsonMsg");
+  if (!fullJsonInputEl.value.trim()) {
+    msg.textContent = "Ô JSON đang trống — chưa có nội dung để copy.";
+    return;
+  }
+  copyTextSafe(fullJsonInputEl.value, fullJsonInputEl, msg, "Đã copy JSON vào bộ nhớ tạm.");
+});
+document.getElementById("btnResetDefaultModel").addEventListener("click", () => {
+  clearSavedState();
+});
+const pointers = new Map();
+let lastPinchDist = 0, lastTap = 0;
+canvas3d.addEventListener("pointerdown", (e) => {
+  try { canvas3d.setPointerCapture(e.pointerId); } catch (_) {}
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  cam.vx = 0; cam.vy = 0;
+  if (pointers.size === 1) {
+    const now = Date.now();
+    if (now - lastTap < 280) { cam.yaw = 0.72; cam.pitch = 0.56; cam.zoom = 1.0; renderZoomBadge(); render3D(); }
+    lastTap = now;
+  }
+  if (pointers.size === 2) {
+    const [a,b] = [...pointers.values()];
+    lastPinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+    lastTap = 0;
+  }
+});
+canvas3d.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId);
+  const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) {
+    cam.yaw += dx * 0.011;
+    cam.pitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, cam.pitch + dy * 0.009));
+    cam.vx = dx * 0.009; cam.vy = dy * 0.007;
+    render3D();
+  } else if (pointers.size === 2) {
+    const [a,b] = [...pointers.values()];
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    if (lastPinchDist > 0 && dist > 0) {
+      setZoom(cam.zoom * (dist / lastPinchDist));
+    }
+    lastPinchDist = dist;
+  }
+});
+canvas3d.addEventListener("touchstart", (e) => {
+  if (e.touches.length >= 2) e.preventDefault();
+}, { passive: false });
+canvas3d.addEventListener("touchmove", (e) => {
+  if (e.touches.length >= 2) e.preventDefault();
+}, { passive: false });
+const endPtr = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) lastPinchDist = 0; };
+canvas3d.addEventListener("pointerup", endPtr);
+canvas3d.addEventListener("pointercancel", endPtr);
+canvas3d.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  setZoom(cam.zoom * (e.deltaY > 0 ? 0.90 : 1.11));
+}, { passive: false });
+function animate() {
+  let dirty = false;
+  if (cam.autoSpin && pointers.size === 0) { cam.yaw += 0.012; dirty = true; }
+  else if (pointers.size === 0 && (Math.abs(cam.vx) > 0.0006 || Math.abs(cam.vy) > 0.0006)) {
+    cam.yaw += cam.vx;
+    cam.pitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, cam.pitch + cam.vy));
+    cam.vx *= 0.9; cam.vy *= 0.9; dirty = true;
+  }
+  if (dirty && !(packedResult && hasLinkFailure(packedResult))) render3D();
+  requestAnimationFrame(animate);
+}
+window.addEventListener("resize", () => {
+  if (packedResult && hasLinkFailure(packedResult)) return;
+  resizeCanvas3d();
+  render3D();
+});
+const shouldResetStep = restoreInitialState();
+resizeCanvas3d();
+rebuildActiveLevel(shouldResetStep);
+if (restoredFrom === "hash" && shouldResetStep) {
+  saveAppState();
+} else if (restoredFrom === "localStorage" || restoredFrom === "window.name") {
+  syncUrlHashPayload();
+}
+function renderVersionBadge() {
+  const data = (typeof window !== "undefined" && window.BRICK_CATALOG_DATA) || {};
+  const ver = data.appVersion || data.version || "1.7.1";
+  const date = data.updateDate || "";
+  const hash = data.buildHash || "";
+  const shortText = hash ? `v${ver} · ${hash}` : `v${ver}`;
+  const fullTitle = `Phiên bản ${ver}${date ? " · " + date : ""}${hash ? " · build " + hash : ""}`;
+  const badge = document.getElementById("appVersionBadge");
+  if (badge) {
+    badge.textContent = shortText;
+    badge.title = fullTitle;
+  }
+  const footer = document.getElementById("appVersionFooter");
+  if (footer) {
+    footer.textContent = fullTitle;
+  }
+}
+renderVersionBadge();
+renderZoomBadge();
+renderStorageStatus();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
