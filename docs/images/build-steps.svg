@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-label="Layer-by-Layer 2D Slice and Dual Colorway A/B Placeholder">
+  <rect width="960" height="460" rx="20" fill="#f1f5f9"/>
+  <rect x="18" y="18" width="924" height="424" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="9 7"/>
+
+  <!-- Left card: 2D Slice -->
+  <rect x="52" y="52" width="410" height="320" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="257" y="88" font-family="-apple-system, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">2D Layer Slice &amp; Support Overlay</text>
+  <g transform="translate(107, 114)">
+    <rect width="300" height="190" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+    <!-- Grid lines -->
+    <path d="M50 0V190M100 0V190M150 0V190M200 0V190M250 0V190M0 47.5H300M0 95H300M0 142.5H300" stroke="#e2e8f0" stroke-width="1"/>
+    <!-- Dashed lower layer -->
+    <rect x="54" y="51" width="192" height="88" rx="4" fill="#64748b" fill-opacity="0.12" stroke="#475569" stroke-dasharray="5 4" stroke-width="1.5"/>
+    <!-- Active bricks -->
+    <rect x="4" y="4" width="192" height="40" rx="4" fill="#4eb8e5" stroke="#0f172a" stroke-width="2"/>
+    <rect x="104" y="99" width="192" height="40" rx="4" fill="#f58682" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="100" cy="24" r="11" fill="#0f172a" stroke="#fff" stroke-width="1.5"/>
+    <text x="100" y="28" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+    <circle cx="200" cy="119" r="11" fill="#0f172a" stroke="#fff" stroke-width="1.5"/>
+    <text x="200" y="123" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+  </g>
+  <text x="257" y="340" font-family="-apple-system, Segoe UI, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Step slider · Previous layer guide · Detached alerts</text>
+
+  <!-- Right card: Variant A / B -->
+  <rect x="498" y="52" width="410" height="320" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="703" y="88" font-family="-apple-system, Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">Dual Colorway (Variant A / B)</text>
+  <g transform="translate(534, 120)">
+    <rect x="0" y="0" width="156" height="176" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="78" y="28" font-family="-apple-system, sans-serif" font-size="13" font-weight="800" fill="#0369a1" text-anchor="middle">Bản A</text>
+    <rect x="28" y="52" width="100" height="28" rx="6" fill="#252a6b"/>
+    <rect x="28" y="90" width="100" height="28" rx="6" fill="#f58682"/>
+    <rect x="28" y="128" width="100" height="28" rx="6" fill="#0f5c63"/>
+
+    <text x="169" y="96" font-family="-apple-system, sans-serif" font-size="20" font-weight="700" fill="#64748b" text-anchor="middle">⇄</text>
+
+    <rect x="182" y="0" width="156" height="176" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <text x="260" y="28" font-family="-apple-system, sans-serif" font-size="13" font-weight="800" fill="#b45309" text-anchor="middle">Bản B</text>
+    <rect x="210" y="52" width="100" height="28" rx="6" fill="#93b82e"/>
+    <rect x="210" y="90" width="100" height="28" rx="6" fill="#4eb8e5"/>
+    <rect x="210" y="128" width="100" height="28" rx="6" fill="#a81d66"/>
+  </g>
+  <text x="703" y="340" font-family="-apple-system, Segoe UI, sans-serif" font-size="12" fill="#475569" text-anchor="middle">Same geometry &amp; brick count · Bijective color swap</text>
+
+  <text x="480" y="410" font-family="-apple-system, Segoe UI, sans-serif" font-size="13" fill="#64748b" text-anchor="middle">Placeholder — replace docs/images/build-steps.svg with real screenshots</text>
+</svg>

@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify JavaScript syntax
+        run: |
+          node --check js/packer.js
+          node --check js/storage.js
+          node --check js/renderer3d.js
+          node --check js/app.js
+
+      - name: Verify parity, GitHub Pages hygiene & deterministic build
+        run: python scripts/verify_parity.py
+
+      - name: Run chassis wheels, axles & clearance tests
+        run: node tests/test_chassis_wheels.mjs
+
+      - name: Run packer test suite (root js/packer.js)
+        run: python tests/test_suite.py --source js/packer.js --mode packer
+
+      - name: Run test suite (bundled viewer.html)
+        run: python tests/test_suite.py --source skills/brick-builder-3d/templates/viewer.html --mode html
