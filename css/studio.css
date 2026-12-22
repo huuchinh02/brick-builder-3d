@@ -69,7 +69,7 @@
   .quick-drawer textarea {
     width: 100%; min-height: 116px; background: #f8fafc; color: var(--text);
     border: 1px solid var(--border); border-radius: 10px; padding: 8px 9px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.38;
     resize: vertical;
   }
 
@@ -85,7 +85,7 @@
   .error-card textarea {
     width: 100%; min-height: 190px; background: #ffffff; color: var(--text);
     border: 1px solid #fca5a5; border-radius: 10px; padding: 9px 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; line-height: 1.45;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.4;
     resize: vertical;
   }
 
@@ -346,7 +346,7 @@
   .qty-ctrl span { min-width: 26px; text-align: center; font-weight: 700; color: var(--text); }
   textarea.json-box {
     width: 100%; min-height: 150px; background: #f8fafc; color: var(--text); border: 1px solid var(--border);
-    border-radius: 10px; padding: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px;
+    border-radius: 10px; padding: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.38;
     resize: vertical; margin-top: 8px;
   }
   @media (hover: hover) and (pointer: fine) {

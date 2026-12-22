@@ -1,0 +1,9 @@
+{
+  "name": "Brick Builder 3D",
+  "short_name": "Brick 3D",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0284c7"
+}

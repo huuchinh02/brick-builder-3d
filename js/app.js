@@ -826,10 +826,12 @@ if (restoredFrom === "hash" && shouldResetStep) {
   saveAppState();
 } else if (restoredFrom === "localStorage" || restoredFrom === "window.name") {
   syncUrlHashPayload();
+} else if (localStorageAvailable) {
+  clearUrlHashPayload();
 }
 function renderVersionBadge() {
   const data = (typeof window !== "undefined" && window.BRICK_CATALOG_DATA) || {};
-  const ver = data.appVersion || data.version || "1.7.1";
+  const ver = data.appVersion || data.version || "1.7.2";
   const date = data.updateDate || "";
   const hash = data.buildHash || "";
   const shortText = hash ? `v${ver} · ${hash}` : `v${ver}`;

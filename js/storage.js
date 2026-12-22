@@ -73,7 +73,28 @@ function buildStateSnapshot() {
   };
 }
 
+function isStandaloneApp() {
+  try {
+    return (typeof window !== "undefined" && window.navigator && window.navigator.standalone === true) ||
+      (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches);
+  } catch (_) {
+    return false;
+  }
+}
+
+function clearUrlHashPayload() {
+  try {
+    if (location.hash && location.hash.startsWith("#payload=") && history && history.replaceState) {
+      history.replaceState(null, "", location.href.split("#")[0]);
+    }
+  } catch (_) {}
+}
+
 function syncUrlHashPayload() {
+  if (localStorageAvailable || isStandaloneApp()) {
+    clearUrlHashPayload();
+    return;
+  }
   try {
     const encoded = "#payload=" + encodeURIComponent(JSON.stringify(payload));
     const baseUrl = location.href.split("#")[0];
@@ -247,9 +268,20 @@ function restoreInitialState() {
   const savedDraft = loadDraft();
   const quickTa = document.getElementById("quickJsonInput");
   if (quickTa && savedDraft) quickTa.value = savedDraft;
+  const fullTa = document.getElementById("jsonInput");
+  if (fullTa && savedDraft) fullTa.value = savedDraft;
 
+  const standalone = isStandaloneApp();
   let shouldResetStep = true;
-  if (hashPayload) {
+  if (standalone && lsState) {
+    // In iOS/Android Home Screen standalone mode, the launch URL may contain a stale frozen #payload=.
+    // Always prefer the user's latest saved localStorage state.
+    payload = lsState.payload;
+    applySavedMeta(lsState);
+    restoredFrom = "localStorage";
+    lastSaveLayer = "localStorage";
+    shouldResetStep = false;
+  } else if (hashPayload) {
     payload = hashPayload;
     restoredFrom = "hash";
     const hashStr = JSON.stringify(hashPayload);
@@ -335,3 +367,22 @@ function clearSavedState() {
   const msgEl = document.getElementById("jsonMsg");
   if (msgEl) msgEl.textContent = "Đã xóa dữ liệu đã lưu và quay về mô hình mẫu.";
 }
+
+function flushPendingSave() {
+  if (saveDebounceTimer) {
+    clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = null;
+    saveAppState();
+  }
+}
+
+try {
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("pagehide", flushPendingSave);
+  }
+  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushPendingSave();
+    });
+  }
+} catch (_) {}

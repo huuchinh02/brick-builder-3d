@@ -6,8 +6,8 @@ description: Thiết kế và xuất mô hình lắp ghép gạch 3D kiểu DUPL
 # Brick Builder 3D (Router)
 
 - **Author:** Nguyen Huu Chinh
-- **Version:** 1.7.1
-- **Update Date:** 2026-12-21
+- **Version:** 1.7.2
+- **Update Date:** 2026-12-22
 
 ## Điều hướng Mode (Bắt buộc thực hiện đầu tiên)
 
@@ -46,4 +46,4 @@ Chỉ đọc đúng tập file tương ứng với yêu cầu của người dù
 *(Ghi chú bảo trì: repository gốc chưa chứa bản `SKILL.md` cũ nên đây là placeholder chuẩn — hãy thay/khớp nguyên văn block `Skill Usage Reporting` từ bản gốc của bạn nếu khác định dạng.)*
 
 Cuối phản hồi, thêm 1 dòng tóm tắt ngắn:
-`[Skill: brick-builder-3d v1.7.1 | Mode: <1-JSON | 1-Repair | 2a-Viewer | 2b-Viewer+Model>]`
+`[Skill: brick-builder-3d v1.7.2 | Mode: <1-JSON | 1-Repair | 2a-Viewer | 2b-Viewer+Model>]`
