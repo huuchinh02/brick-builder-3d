@@ -183,11 +183,15 @@ def main():
 
     # 9. Zip contents check (must contain ONLY skills/brick-builder-3d/ internals)
     forbidden_prefixes = ("tests/", "scripts/", "js/", "css/", "data/", ".git/", "dist/", "skills/")
+    allowed_exts = (".md", ".json", ".html")
     with zipfile.ZipFile(DIST_ZIP, "r") as zf:
         names = zf.namelist()
     bad_entries = [n for n in names if n.startswith(forbidden_prefixes)]
+    bad_exts = [n for n in names if not n.lower().endswith(allowed_exts)]
     check(len(bad_entries) == 0, f"Zip clean ({len(names)} files): {names}",
           f"Zip contains forbidden root paths: {bad_entries}")
+    check(len(bad_exts) == 0, "Zip contains only Gemini-compatible files (.md, .json, .html)",
+          f"Zip contains disallowed file extensions: {bad_exts}")
     check("SKILL.md" in names and "templates/viewer.html" in names and "references/brick-catalog.json" in names,
           "Zip contains SKILL.md, templates/viewer.html, references/brick-catalog.json",
           f"Zip missing expected skill files: {names}")

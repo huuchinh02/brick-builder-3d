@@ -67,7 +67,7 @@ def compute_build_hash() -> str:
 
 def generate_catalog_js(cat_data: dict, default_payload: dict, build_hash: str) -> str:
     js_data = dict(cat_data)
-    app_version = js_data.get("appVersion") or js_data.get("version") or "1.8.0"
+    app_version = js_data.get("appVersion") or js_data.get("version") or "1.8.1"
     update_date = js_data.get("updateDate") or ""
     js_data["appVersion"] = app_version
     js_data["updateDate"] = update_date
@@ -135,10 +135,14 @@ def build_viewer_html(cat_data: dict, default_payload: dict) -> str:
     return html.replace("\r\n", "\n")
 
 
+ALLOWED_ZIP_EXTS = {".md", ".json", ".html"}
+
+
 def write_deterministic_zip() -> None:
     DIST_ZIP.parent.mkdir(parents=True, exist_ok=True)
     files = sorted(
-        p for p in SKILL_DIR.rglob("*") if p.is_file()
+        p for p in SKILL_DIR.rglob("*")
+        if p.is_file() and p.suffix.lower() in ALLOWED_ZIP_EXTS
     )
     with zipfile.ZipFile(DIST_ZIP, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for p in files:

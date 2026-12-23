@@ -2,6 +2,16 @@
 
 All notable changes to `brick-builder-3d` are documented here.
 
+## [1.8.1] - 2026-12-23
+
+### Fixed
+- **Gemini Skill zip compatibility:** Filtered `dist/brick-builder-3d.zip` in `scripts/build_skill.py` to include only `.md`, `.json`, and `.html` files (excluding `shared/check-json.mjs` and `shared/packer-core.js` while keeping them in the repo for `npm run test:parity` and CI). Added extension check to `scripts/verify_parity.py`.
+
+## [1.8.0] - 2026-12-23
+
+### Added
+- Extracted UMD `js/packer-core.js` SSOT, `scripts/sync-skill-checker.mjs`, `tests/run-parity.mjs` (18 fixtures), `skills/brick-builder-3d/shared/sandbox-checks.md`, and EN/VI `i18n` with inline SVG flag switcher.
+
 ## [1.7.2] - 2026-12-22
 
 ### Fixed
