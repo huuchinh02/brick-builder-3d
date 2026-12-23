@@ -14,9 +14,7 @@
 
 </div>
 
-![Brick Builder 3D Hero Viewer](./docs/images/hero-viewer.svg)
-
-> **Note:** The images in this README are lightweight SVG placeholders. Swap them with real captures in `docs/images/` whenever ready.
+![Brick Builder 3D Hero Viewer](./docs/images/hero-viewer.png)
 
 ---
 
@@ -36,11 +34,13 @@
 
 ### Layer-by-Layer 2D Slice & Dual Colorway (A / B)
 
-![2D Slice and Dual Colorway Preview](./docs/images/build-steps.svg)
+![2D Slice and Dual Colorway Preview](./docs/images/build-steps.png)
 
 ### Mobile & Standalone SPA
 
-![Mobile UI Preview](./docs/images/mobile-ui.svg)
+<p align="center">
+  <img src="./docs/images/mobile-ui.jpg" alt="Mobile UI Preview" width="340" />
+</p>
 
 ---
 
@@ -111,7 +111,7 @@ brick-builder-3d/
 │   ├── test_chassis_wheels.mjs # 51-angle wheel/axle occlusion, groundLift & clearance tests
 │   └── test_suite.py           # Main test runner and invariant reporter
 ├── docs/
-│   └── images/                 # README preview images (SVG placeholders)
+│   └── images/                 # README preview screenshots (PNG / JPG)
 └── .github/
     ├── workflows/ci.yml        # Automated parity & test checks on push / PR
     ├── ISSUE_TEMPLATE/         # Bug report & feature request templates
