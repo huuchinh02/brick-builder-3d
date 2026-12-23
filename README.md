@@ -41,11 +41,11 @@
 ### Mobile & Standalone SPA
 
 <p align="center">
-  <img src="./docs/images/mobile-ui-1.jpg" alt="Mobile 3D Viewer" width="31%" />
+  <img src="./docs/images/mobile-ui-viewer.jpg" alt="Mobile 3D Viewer" width="31%" />
   &nbsp;
-  <img src="./docs/images/mobile-ui-2.jpg" alt="Mobile Prep Checklist" width="31%" />
+  <img src="./docs/images/mobile-ui-prep.jpg" alt="Mobile Prep Checklist" width="31%" />
   &nbsp;
-  <img src="./docs/images/mobile-ui-3.jpg" alt="Mobile Build Steps" width="31%" />
+  <img src="./docs/images/mobile-ui-build.jpg" alt="Mobile Build Steps" width="31%" />
 </p>
 
 ---
