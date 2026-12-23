@@ -20,6 +20,7 @@
       <p id="modelSubtitle">Cỡ vừa · 4 chân tách rõ, vòng cổ và tai vểnh</p>
     </div>
     <div class="header-actions">
+      <button type="button" id="btnLangToggle" class="lang-btn" title="Switch to English" aria-label="Switch to English">EN</button>
       <button id="btnQuickJson" class="quick-json-btn" title="Dán JSON mô hình mới để xem ngay">Nạp JSON</button>
       <div id="physicsPill" class="status-pill">Vững chắc ✓</div>
     </div>
@@ -28,8 +29,8 @@
   <div id="quickDrawer" class="quick-drawer">
     <div class="row-between">
       <div>
-        <strong style="font-size:13px;color:var(--text)">Dán JSON mô hình mới</strong>
-        <div class="muted">Copy khung JSON từ cuộc trò chuyện rồi dán vào ô dưới</div>
+        <strong id="quickDrawerTitle" style="font-size:13px;color:var(--text)">Dán JSON mô hình mới</strong>
+        <div id="quickDrawerSub" class="muted">Copy khung JSON từ cuộc trò chuyện rồi dán vào ô dưới</div>
       </div>
       <button id="btnCloseQuick" class="icon-btn">Đóng</button>
     </div>
@@ -46,8 +47,8 @@
   </div>
 
   <div id="invalidJsonCard" class="error-card">
-    <h2>JSON này chưa thực hiện được</h2>
-    <p>Phát hiện block không có liên kết với khối chính. Hãy copy nội dung chỉnh sửa bên dưới dán vào cuộc trò chuyện trước đó để tạo lại JSON mới.</p>
+    <h2 id="invalidCardTitle">JSON này chưa thực hiện được</h2>
+    <p id="invalidCardDesc">Phát hiện block không có liên kết với khối chính. Hãy copy nội dung chỉnh sửa bên dưới dán vào cuộc trò chuyện trước đó để tạo lại JSON mới.</p>
     <textarea id="fixPromptBox" readonly="" spellcheck="false"></textarea>
     <div class="btn-row" style="margin-top:0">
       <button id="btnCopyFixPrompt" class="btn-sec danger">Copy yêu cầu sửa</button>
@@ -64,7 +65,7 @@
     <div class="vp-zoom-rail"><button type="button" class="icon-btn zoom-btn" id="btnZoomIn" aria-label="Phóng to mô hình">＋</button><button type="button" class="zoom-level-badge" id="zoomLevelBadge" title="Bấm để đặt lại 100%" aria-label="Mức phóng to hiện tại, bấm để đặt lại 100%">100%</button><button type="button" class="icon-btn zoom-btn" id="btnZoomOut" aria-label="Thu nhỏ mô hình">−</button></div>
     <div class="vp-top-left">
       <span class="vp-chip" id="vpStat">Bản A · 15/35 gạch · 7 tầng</span>
-      <span class="vp-chip">Kéo xoay 360° · Chụm zoom</span>
+      <span class="vp-chip" id="vpHintChip">Kéo xoay 360° · Chụm zoom</span>
     </div>
     <div class="vp-controls">
       <div class="vp-group">
@@ -192,9 +193,9 @@
       <div class="slice-wrap">
         <canvas id="sliceCanvas" width="322" height="180"></canvas>
         <div class="slice-legend">
-          <span><i class="leg-solid"></i> Tầng hiện tại</span>
-          <span><i class="leg-dash"></i> Tầng dưới (để tựa)</span>
-          <span><i class="leg-err"></i> Rời khỏi thân</span>
+          <span><i class="leg-solid"></i> <span id="legSolidText">Tầng hiện tại</span></span>
+          <span><i class="leg-dash"></i> <span id="legDashText">Tầng dưới (để tựa)</span></span>
+          <span><i class="leg-err"></i> <span id="legErrText">Rời khỏi thân</span></span>
         </div>
       </div>
       <div id="stepParts" class="step-parts">
@@ -240,7 +241,7 @@
   <div id="tab-inv" class="tab-pane">
     <div class="card">
       <div class="row-between">
-        <h2 class="sec-title">Kho gạch &amp; Bảng màu thực tế</h2>
+        <h2 id="invCardTitle" class="sec-title">Kho gạch &amp; Bảng màu thực tế</h2>
         <button class="icon-btn" id="btnResetInv">Mặc định</button>
       </div>
       <div id="invList" style="margin-top:6px"><div class="inv-row">
@@ -297,8 +298,8 @@
     </div>
     <div class="card">
       <div class="row-between">
-        <h2 class="sec-title">Nạp dữ liệu JSON mô hình mới</h2>
-        <span class="muted">Hỗ trợ cả #payload= trên URL</span>
+        <h2 id="jsonCardTitle" class="sec-title">Nạp dữ liệu JSON mô hình mới</h2>
+        <span id="jsonCardSub" class="muted">Hỗ trợ #payload= dự phòng khi bộ nhớ bị chặn</span>
       </div>
       <div id="storageStatus" class="storage-status">Bộ nhớ tự động: localStorage đang bật (tự giữ JSON cuối cùng &amp; bản nháp).</div>
       <textarea id="jsonInput" class="json-box" spellcheck="false"></textarea>
@@ -316,6 +317,8 @@
 </div>
 
 <script src="./js/catalog.generated.js"></script>
+<script src="./js/i18n.js"></script>
+<script src="./js/packer-core.js"></script>
 <script src="./js/packer.js"></script>
 <script src="./js/storage.js"></script>
 <script src="./js/renderer3d.js"></script>

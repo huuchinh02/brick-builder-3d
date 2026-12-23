@@ -134,13 +134,54 @@ brick-builder-3d/
 
 ## 🧩 Brick Catalog & Physical Spec
 
-| Brick Type | Stud Grid | Body Size (`mm`) | Standalone (`mm`) | Allowed Colors |
-| :--- | :---: | :---: | :---: | :--- |
-| `2x6` | `6 × 2` | `60 × 20 × 12` | `18` | `navy`, `coral`, `lime` |
-| `2x4` | `4 × 2` | `40 × 20 × 12` | `18` | `magenta`, `sky`, `teal` |
-| `2x2` | `2 × 2` | `20 × 20 × 12` | `18` | `coral`, `lime`, `cream`, `navy` |
-| `1x2` | `2 × 1` | `20 × 10 × 12` | `18` | `magenta`, `teal`, `cream`, `sky` |
-| `chassis-2x6` | `6 × 2` | `60 × 20 × 12` | `18` | `teal`, `magenta` *(fixed axles on both sides; detachable `wheel` pairs)* |
+<table width="100%">
+  <thead>
+    <tr>
+      <th align="center" width="16%">Brick Type</th>
+      <th align="center" width="15%">Stud Grid</th>
+      <th align="center" width="21%">Body Size (mm)</th>
+      <th align="center" width="20%">Standalone (mm)</th>
+      <th align="center" width="28%">Allowed Colors</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><code>2x6</code></td>
+      <td align="center"><code>6 × 2</code></td>
+      <td align="center"><code>60 × 20 × 12</code></td>
+      <td align="center"><code>18</code></td>
+      <td><code>navy</code>, <code>coral</code>, <code>lime</code></td>
+    </tr>
+    <tr>
+      <td align="center"><code>2x4</code></td>
+      <td align="center"><code>4 × 2</code></td>
+      <td align="center"><code>40 × 20 × 12</code></td>
+      <td align="center"><code>18</code></td>
+      <td><code>magenta</code>, <code>sky</code>, <code>teal</code></td>
+    </tr>
+    <tr>
+      <td align="center"><code>2x2</code></td>
+      <td align="center"><code>2 × 2</code></td>
+      <td align="center"><code>20 × 20 × 12</code></td>
+      <td align="center"><code>18</code></td>
+      <td><code>coral</code>, <code>lime</code>, <code>cream</code>, <code>navy</code></td>
+    </tr>
+    <tr>
+      <td align="center"><code>1x2</code></td>
+      <td align="center"><code>2 × 1</code></td>
+      <td align="center"><code>20 × 10 × 12</code></td>
+      <td align="center"><code>18</code></td>
+      <td><code>magenta</code>, <code>teal</code>, <code>cream</code>, <code>sky</code></td>
+    </tr>
+    <tr>
+      <td align="center"><code>chassis-2x6</code></td>
+      <td align="center"><code>6 × 2</code></td>
+      <td align="center"><code>60 × 20 × 12</code></td>
+      <td align="center"><code>18</code></td>
+      <td><code>teal</code>, <code>magenta</code> <em>(fixed axles; detachable <code>wheel</code> pairs)</em></td>
+    </tr>
+  </tbody>
+</table>
 
 - `wheel` is counted separately in `defaultInventory` (`0 / 2 / 4` per `chassis-2x6`).
 - `grey` (`#8a8f96`) is reserved for wheel rendering only and should not be used in `boxes`.

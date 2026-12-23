@@ -1,0 +1,31 @@
+{
+  "title": "Axle Clearance Right Detached",
+  "levels": [
+    {
+      "chassis": [
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rot": "x",
+          "color": "teal",
+          "wheels": {
+            "left": false,
+            "right": false
+          }
+        }
+      ],
+      "boxes": [
+        {
+          "x": 2,
+          "y": 2,
+          "z": 0,
+          "w": 2,
+          "d": 1,
+          "h": 1,
+          "color": "sky"
+        }
+      ]
+    }
+  ]
+}

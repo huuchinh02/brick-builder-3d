@@ -25,10 +25,18 @@ jobs:
 
       - name: Verify JavaScript syntax
         run: |
+          node --check js/i18n.js
+          node --check js/packer-core.js
           node --check js/packer.js
           node --check js/storage.js
           node --check js/renderer3d.js
           node --check js/app.js
+
+      - name: Check skill packer-core sync drift
+        run: npm run sync:skill && git diff --exit-code skills/brick-builder-3d/shared/
+
+      - name: Run Golden Parity Test Gate (web vs skill Node CLI vs Python fallback)
+        run: npm run test:parity
 
       - name: Verify parity, GitHub Pages hygiene & deterministic build
         run: python scripts/verify_parity.py

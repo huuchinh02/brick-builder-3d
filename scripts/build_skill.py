@@ -49,6 +49,8 @@ def compute_build_hash() -> str:
         ROOT / "data" / "brick-catalog.json",
         ROOT / "data" / "default-payload.json",
         ROOT / "css" / "studio.css",
+        ROOT / "js" / "i18n.js",
+        ROOT / "js" / "packer-core.js",
         ROOT / "js" / "packer.js",
         ROOT / "js" / "storage.js",
         ROOT / "js" / "renderer3d.js",
@@ -65,7 +67,7 @@ def compute_build_hash() -> str:
 
 def generate_catalog_js(cat_data: dict, default_payload: dict, build_hash: str) -> str:
     js_data = dict(cat_data)
-    app_version = js_data.get("appVersion") or js_data.get("version") or "1.7.2"
+    app_version = js_data.get("appVersion") or js_data.get("version") or "1.8.0"
     update_date = js_data.get("updateDate") or ""
     js_data["appVersion"] = app_version
     js_data["updateDate"] = update_date
@@ -103,6 +105,8 @@ def build_viewer_html(cat_data: dict, default_payload: dict) -> str:
     # Build combined inline JS in exact dependency order
     js_files = [
         "js/catalog.generated.js",
+        "js/i18n.js",
+        "js/packer-core.js",
         "js/packer.js",
         "js/storage.js",
         "js/renderer3d.js",

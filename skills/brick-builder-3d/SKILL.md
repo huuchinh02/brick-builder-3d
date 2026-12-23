@@ -1,49 +1,53 @@
 ---
 name: brick-builder-3d
-description: Thiết kế và xuất mô hình lắp ghép gạch 3D kiểu DUPLO (JSON nạp nhanh hoặc HTML viewer tương tác offline). Kích hoạt khi người dùng yêu cầu thiết kế/xây/sửa mô hình gạch 3D, xuất JSON mô hình gạch, dán prompt sửa lỗi từ #invalidJsonCard, hoặc yêu cầu mở trình xem 3D ("mở viewer", "mở app", "tạo app", "xuất html", "mở trình xem"). KHÔNG kích hoạt cho prompt tạo ảnh (Google Banana, Midjourney, Imagen), tranh 2D anime/minh họa, hoặc thiết kế kiến trúc không liên quan gạch DUPLO.
+description: Thiet ke va xuat mo hinh lap ghep gach 3D kieu DUPLO (JSON nap nhanh hoac HTML viewer tuong tac offline). Kich hoat khi nguoi dung yeu cau thiet ke/xay/sua mo hinh gach 3D, xuat JSON mo hinh gach, dan prompt sua loi tu #invalidJsonCard, hoac yeu cau mo trinh xem 3D ("mo viewer", "mo app", "tao app", "xuat html", "mo trinh xem"). KHONG kich hoat cho prompt tao anh (Google Banana, Midjourney, Imagen), tranh 2D anime/minh hoa, hoac thiet ke kien truc khong lien quan gach DUPLO.
+version: "1.8.0"
+update_date: "2026-12-23"
 ---
 
 # Brick Builder 3D (Router)
 
 - **Author:** Nguyen Huu Chinh
-- **Version:** 1.7.2
-- **Update Date:** 2026-12-22
+- **Version:** 1.8.0
+- **Update Date:** 2026-12-23
 
-## Điều hướng Mode (Bắt buộc thực hiện đầu tiên)
+## Dieu huong Mode (Bat buoc thuc hien dau tien)
 
-Chỉ đọc đúng tập file tương ứng với yêu cầu của người dùng (lazy-load để giảm tải ngữ cảnh):
+Chi doc dung tap file tuong ung voi yeu cau cua nguoi dung (lazy-load):
 
-1. **Mode 1 — JSON Copiable (MẶC ĐỊNH)**
-   - **Trigger:** mọi yêu cầu thiết kế/xây/sửa mô hình gạch 3D, `"chỉ JSON nhanh"`, hoặc dán prompt sửa lỗi từ `#invalidJsonCard`.
-   - **ĐƯỢC đọc:**
-     - `references/mode-json.md`
-     - `references/brick-catalog.json`
-     - `references/payload-schema.md`
-   - **CẤM đọc:** `references/mode-viewer.md`, `templates/viewer.html`.
+1. **Mode 1: JSON Copiable (MAC DINH)**
+   - **Trigger:** moi yeu cau thiet ke/xay/sua mo hinh gach 3D, `"chi JSON nhanh"`, hoac dan prompt sua loi tu `#invalidJsonCard`.
+   - **DUOC doc:** `references/mode-json.md`, `references/brick-catalog.json`, `references/payload-schema.md`, `shared/sandbox-checks.md`.
+   - **CAM doc:** `references/mode-viewer.md`, `templates/viewer.html`.
 
-2. **Mode 2a — Mở Viewer thuần (KHÔNG kèm model mới)**
-   - **Trigger:** `"mở viewer"`, `"mở app"`, `"tạo app"`, `"xuất html"`, `"mở trình xem"` (không yêu cầu thiết kế mô hình mới).
-   - **ĐƯỢC đọc:**
-     - `references/mode-viewer.md`
-     - `templates/viewer.html`
-   - **CẤM đọc:** `references/mode-json.md`, `references/brick-catalog.json`, `references/payload-schema.md`.
+2. **Mode 2a: Mo Viewer thuan (KHONG kem model moi)**
+   - **Trigger:** `"mo viewer"`, `"mo app"`, `"tao app"`, `"xuat html"`, `"mo trinh xem"`.
+   - **DUOC doc:** `references/mode-viewer.md`, `templates/viewer.html`.
+   - **CAM doc:** `references/mode-json.md`, `references/brick-catalog.json`, `references/payload-schema.md`.
 
-3. **Mode 2b — Viewer + Model mới**
-   - **Trigger:** yêu cầu mở/xuất HTML viewer **KÈM** thiết kế mô hình mới trong cùng prompt.
-   - **ĐƯỢC đọc:** cả 5 file (`references/mode-json.md`, `references/brick-catalog.json`, `references/payload-schema.md`, `references/mode-viewer.md`, `templates/viewer.html`).
-   - **Quy tắc:** chỉ thay duy nhất nội dung JSON giữa 2 marker `/*__PAYLOAD_START__*/` và `/*__PAYLOAD_END__*/` trong `templates/viewer.html`.
+3. **Mode 2b: Viewer + Model moi**
+   - **Trigger:** yeu cau mo/xuat HTML viewer KEM thiet ke mo hinh moi trong cung prompt.
+   - **DUOC doc:** ca 5 file tren va `shared/sandbox-checks.md`.
+   - **Quy tac:** chi thay duy nhat noi dung JSON giua `/*__PAYLOAD_START__*/` va `/*__PAYLOAD_END__*/` trong `templates/viewer.html`.
 
-## Ràng buộc nhanh
+## Steps
 
-- Không tự ý mở HTML viewer trong Mode 1.
-- Không sửa CSS/JS/logic lưu trữ của `templates/viewer.html`.
-- Luôn tuân thủ bảng màu hợp lệ trong `references/brick-catalog.json` và không dùng `grey` trong `boxes`.
-- Giữ mô hình là **1 khối liên kết 3D duy nhất** (không để chi/vây đứng rời ở tầng 1).
-- Với `chassis-2x6`: cấm đặt gạch sát 2 sườn dài có trục trên tầng `z = br.z` (kể cả khi tháo bánh).
+1. Chon dung Mode 1 / 2a / 2b theo bang dieu huong tren va chi nap file duoc phep.
+2. Neu tao hoac sua JSON (Mode 1 hoac Mode 2b), thiet ke dung bang mau hop le, 1 khoi lien ket 3D duy nhat, va giu trong 2 suon truc cua `chassis-2x6` o tang `z = br.z` (ke ca khi thao banh).
+3. **Kiem tra xac dinh bang sandbox:**
+   - **Uu tien 1 (Node.js):** neu sandbox co `node`, luu JSON tam va chay `node shared/check-json.mjs <payload.json>` (dung `shared/packer-core.js`, dong bo 100% voi `js/packer-core.js`).
+   - **Uu tien 2 (Python fallback):** neu sandbox chi co Python, chay `run_preflight_checks` trong `shared/sandbox-checks.md`.
+   - **Vong lap sua khi co sandbox:** neu `ok == false`, doc `errorCodes` / `errors` de tu sua va chay lai **toi da 5 lan**. Sau 5 lan van loi, dung lai va de nghi nguoi dung mo ta ky hon hoac doi kich thuoc / `maxBricks`.
+   - **Khong co sandbox:** canh bao nguoi dung **dung 1 lan duy nhat** (khong lap lai o cac buoc hoac luot sau), tu ra soat **toi da 1 round duy nhat** theo checklist trong `references/payload-schema.md`, roi xuat ket qua cuoi (loi con sot se duoc `#invalidJsonCard` tren viewer phat hien de copy sua tay).
+4. Xuat ket qua dung dinh dang Mode da chon (khong tu y mo HTML viewer trong Mode 1).
+
+## Rang buoc nhanh
+
+- Khong sua CSS/JS/logic luu tru cua `templates/viewer.html`.
+- Khong dung mau `grey` trong `boxes` (chi danh cho banh xe `chassis-2x6`).
 
 ## Skill Usage Reporting
 
-*(Ghi chú bảo trì: repository gốc chưa chứa bản `SKILL.md` cũ nên đây là placeholder chuẩn — hãy thay/khớp nguyên văn block `Skill Usage Reporting` từ bản gốc của bạn nếu khác định dạng.)*
+Cuoi phan hoi, them 1 dong tom tat ngan:
 
-Cuối phản hồi, thêm 1 dòng tóm tắt ngắn:
-`[Skill: brick-builder-3d v1.7.2 | Mode: <1-JSON | 1-Repair | 2a-Viewer | 2b-Viewer+Model>]`
+`[Skill: brick-builder-3d v1.8.0 | Mode: <1-JSON | 1-Repair | 2a-Viewer | 2b-Viewer+Model>]`

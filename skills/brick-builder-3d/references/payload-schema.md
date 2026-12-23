@@ -1,4 +1,4 @@
-# Payload Schema & Quy tắc Thiết kế (`brick-builder-3d` v1.7.2)
+# Payload Schema & Quy tắc Thiết kế (`brick-builder-3d` v1.8.0)
 
 > Single Source of Truth cho bảng màu, cỡ gạch và tồn kho mặc định là `references/brick-catalog.json`.
 
@@ -28,7 +28,7 @@
 }
 ```
 
-- **Field bắt buộc (Validator v1.7.2 chặn nếu sai):**
+- **Field bắt buộc (Validator v1.8.0 chặn nếu sai):**
   - `levels`: mảng không rỗng các object.
   - Mỗi `level` phải có `boxes` (mảng) hoặc `chassis` (mảng) với tổng số phần tử `>= 1`.
   - Mỗi `box`: `x, y, z` là số hữu hạn (`z >= 0`), `w, d, h` là số hữu hạn `> 0`.
@@ -78,6 +78,8 @@
    - Khi có `chassis-2x6` gắn bánh ở `z = 0`, viewer tự nâng mô hình (`groundLift = 0.40`) để bánh chạm mặt đất `z = 0` và tâm trục thấp (`axleZ = 0.20`).
 
 ## 4. Pre-flight Checklist (tự kiểm tra trước khi xuất JSON)
+
+> Khi có sandbox Python, ưu tiên chạy `run_preflight_checks(payload)` trong `shared/sandbox-checks.md` thay vì kiểm tra thủ công.
 
 - [ ] JSON hợp lệ chuẩn RFC 8259 (không comment, không trailing comma, mọi `x/y/z/w/d/h` là number).
 - [ ] Mọi `box` có `z >= 0` (ưu tiên `x, y >= 0`) và `w, d, h >= 1`; không có `box` màu `"grey"` hay màu ngoài catalog.

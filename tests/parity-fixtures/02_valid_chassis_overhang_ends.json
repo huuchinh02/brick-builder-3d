@@ -1,0 +1,27 @@
+{
+  "title": "Chassis Overhang Ends",
+  "levels": [
+    {
+      "chassis": [
+        {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rot": "x",
+          "color": "teal"
+        }
+      ],
+      "boxes": [
+        {
+          "x": 1,
+          "y": 0,
+          "z": 1,
+          "w": 4,
+          "d": 2,
+          "h": 1,
+          "color": "sky"
+        }
+      ]
+    }
+  ]
+}

@@ -39,21 +39,25 @@ function renderStorageStatus() {
     "window.name": "window.name",
     default: ""
   };
-  const srcSuffix = srcMap[restoredFrom] ? ` · Đã khôi phục từ ${srcMap[restoredFrom]}.` : "";
+  const srcSuffix = srcMap[restoredFrom] ? (typeof t === "function" ? t("storageRestored", { src: srcMap[restoredFrom] }) : ` · Đã khôi phục từ ${srcMap[restoredFrom]}.`) : "";
   if (localStorageAvailable) {
     if (lastSaveLayer === "quota") {
       el.className = "storage-status blocked";
-      el.textContent = `Bộ nhớ tự động: localStorage đang bật nhưng đã vượt hạn mức lưu trữ — thử fallback window.name / URL #payload=.${srcSuffix}`;
+      el.textContent = typeof t === "function" ? t("storageQuota", { src: srcSuffix }) : `Bộ nhớ tự động: localStorage đang bật nhưng đã vượt hạn mức lưu trữ — thử fallback window.name / URL #payload=.${srcSuffix}`;
     } else {
       el.className = "storage-status";
-      el.textContent = `Bộ nhớ tự động: localStorage đang bật (tự giữ JSON cuối cùng & bản nháp).${srcSuffix}`;
+      el.textContent = typeof t === "function" ? t("storageOk", { src: srcSuffix }) : `Bộ nhớ tự động: localStorage đang bật (tự giữ JSON cuối cùng & bản nháp).${srcSuffix}`;
     }
   } else {
-    const fb = lastSaveLayer === "window.name"
-      ? "đang lưu tạm qua window.name (< 250KB) & URL #payload= (< 16KB)."
-      : "chỉ giữ tạm qua window.name (< 250KB) / URL #payload= (< 16KB) khi còn hạn mức.";
     el.className = "storage-status blocked";
-    el.textContent = `Bộ nhớ tự động: localStorage bị trình duyệt/sandbox chặn — ${fb}${srcSuffix}`;
+    if (typeof t === "function") {
+      el.textContent = t(lastSaveLayer === "window.name" ? "storageBlockedWin" : "storageBlockedOther", { src: srcSuffix });
+    } else {
+      const fb = lastSaveLayer === "window.name"
+        ? "đang lưu tạm qua window.name (< 250KB) & URL #payload= (< 16KB)."
+        : "chỉ giữ tạm qua window.name (< 250KB) / URL #payload= (< 16KB) khi còn hạn mức.";
+      el.textContent = `Bộ nhớ tự động: localStorage bị trình duyệt/sandbox chặn — ${fb}${srcSuffix}`;
+    }
   }
 }
 
@@ -365,7 +369,7 @@ function clearSavedState() {
   rebuildActiveLevel(true);
   renderStorageStatus();
   const msgEl = document.getElementById("jsonMsg");
-  if (msgEl) msgEl.textContent = "Đã xóa dữ liệu đã lưu và quay về mô hình mẫu.";
+  if (msgEl) msgEl.textContent = typeof t === "function" ? t("storageCleared") : "Đã xóa dữ liệu đã lưu và quay về mô hình mẫu.";
 }
 
 function flushPendingSave() {

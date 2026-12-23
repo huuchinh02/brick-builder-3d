@@ -1,0 +1,11 @@
+{
+  "title": "Seam Not Bridged (Disconnected z=0 Islands)",
+  "levels": [
+    {
+      "boxes": [
+        { "x": 0, "y": 0, "z": 0, "w": 2, "d": 2, "h": 1, "color": "coral" },
+        { "x": 3, "y": 0, "z": 0, "w": 2, "d": 2, "h": 1, "color": "navy" }
+      ]
+    }
+  ]
+}

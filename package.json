@@ -1,0 +1,13 @@
+{
+  "name": "brick-builder-3d",
+  "version": "1.8.0",
+  "private": true,
+  "description": "Offline 3D DUPLO-style brick viewer, structural packer & 2-mode Gemini Skill",
+  "scripts": {
+    "sync:skill": "node scripts/sync-skill-checker.mjs",
+    "test:parity": "node tests/run-parity.mjs",
+    "test:wheels": "node tests/test_chassis_wheels.mjs",
+    "build:skill": "python scripts/build_skill.py --zip",
+    "verify": "python scripts/verify_parity.py"
+  }
+}

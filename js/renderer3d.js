@@ -18,8 +18,12 @@ function setViewportFullscreen(open) {
   const wasOpen = card.classList.contains("fullscreen");
   card.classList.toggle("fullscreen", next);
   btn.classList.toggle("on", next);
-  btn.textContent = next ? "✕ Thu nhỏ" : "⛶ Phóng to";
-  btn.setAttribute("aria-label", next ? "Thu nhỏ khung 3D" : "Phóng to khung 3D");
+  const enterText = typeof t === "function" ? t("btnMaxEnter") : "⛶ Phóng to";
+  const exitText = typeof t === "function" ? t("btnMaxExit") : "✕ Thu nhỏ";
+  const enterAria = typeof t === "function" ? t("btnMaxEnterAria") : "Phóng to khung 3D";
+  const exitAria = typeof t === "function" ? t("btnMaxExitAria") : "Thu nhỏ khung 3D";
+  btn.textContent = next ? exitText : enterText;
+  btn.setAttribute("aria-label", next ? exitAria : enterAria);
   document.body.style.overflow = next ? "hidden" : "";
   if (wasOpen !== next && !(packedResult && hasLinkFailure(packedResult))) {
     resizeCanvas3d();

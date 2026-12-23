@@ -58,21 +58,26 @@ function extractFromHtml(htmlPath) {
         false,
         "isValidPayloadObj"
       );
+  const hasUmdCore = script.indexOf("function createBrickPackerCore(") !== -1;
   const stopCandidates = [
     script.indexOf("async function copyTextSafe("),
     script.indexOf("const STATE_KEY ="),
     script.indexOf("function utf8ByteLength("),
   ].filter(i => i !== -1);
-  const coreStart = script.indexOf("function toInt(");
+  const coreStart = hasUmdCore
+    ? script.indexOf("(function (root, factory)")
+    : script.indexOf("function toInt(");
   const coreEndIdx = Math.min(...stopCandidates.filter(i => i > coreStart));
   const coreBlock = script.slice(coreStart, coreEndIdx);
-  const auditBlock = sliceBetween(
-    script,
-    "function auditActiveBricks(",
-    "const canvas3d =",
-    false,
-    "auditActiveBricks"
-  );
+  const auditBlock = hasUmdCore
+    ? ""
+    : sliceBetween(
+        script,
+        "function auditActiveBricks(",
+        "const canvas3d =",
+        false,
+        "auditActiveBricks"
+      );
   const sortBlock = sliceBetween(
     script,
     "function boxOccludes(",
@@ -117,10 +122,13 @@ function extractFromHtml(htmlPath) {
 
 function extractFromPacker(packerPath, catalogPath) {
   const catCode = fs.readFileSync(catalogPath, "utf8");
+  const corePath = path.join(path.dirname(packerPath), "packer-core.js");
+  const coreCode = fs.existsSync(corePath) ? fs.readFileSync(corePath, "utf8") : "";
   const packerCode = fs.readFileSync(packerPath, "utf8");
   const code = [
     `var window = globalThis;`,
     catCode,
+    coreCode,
     packerCode,
     `
     globalThis.__META__ = {

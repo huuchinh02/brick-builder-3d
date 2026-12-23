@@ -86,7 +86,7 @@ async function copyTextSafe(text, taEl, msgEl, okMsg) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(value);
-      if (msgEl) msgEl.textContent = okMsg || "Đã copy vào bộ nhớ tạm.";
+      if (msgEl) msgEl.textContent = okMsg || t("msgCopiedGeneric");
       return true;
     }
   } catch (_) {}
@@ -97,12 +97,12 @@ async function copyTextSafe(text, taEl, msgEl, okMsg) {
       if (taEl.setSelectionRange) taEl.setSelectionRange(0, value.length);
       const ok = document.execCommand && document.execCommand("copy");
       if (ok) {
-        if (msgEl) msgEl.textContent = okMsg || "Đã copy vào bộ nhớ tạm.";
+        if (msgEl) msgEl.textContent = okMsg || t("msgCopiedGeneric");
         return true;
       }
     }
   } catch (_) {}
-  if (msgEl) msgEl.textContent = "Trình duyệt chặn copy tự động — hãy nhấn giữ vào ô văn bản phía trên để chọn tất cả và bấm Sao chép.";
+  if (msgEl) msgEl.textContent = t("msgCopyBlocked");
   return false;
 }
 
@@ -136,12 +136,12 @@ function renderSwapStrip() {
   for (const [type, cmap] of Object.entries(packedResult.variantBMap || {})) {
     const canCycle = (packedResult.variantBOptions[type] || 1) > 1;
     const pairs = Object.entries(cmap).map(([src, tgt]) =>
-      `<span class="swap-pair"><span class="dot" style="background:${COLORS[src].hex}"></span>${COLORS[src].name} → <span class="dot" style="background:${COLORS[tgt].hex}"></span><strong>${COLORS[tgt].name}</strong></span>`
+      `<span class="swap-pair"><span class="dot" style="background:${COLORS[src].hex}"></span>${colorLabel(src)} → <span class="dot" style="background:${COLORS[tgt].hex}"></span><strong>${colorLabel(tgt)}</strong></span>`
     ).join("");
-    chips.push(`<button class="swap-chip ${canCycle ? "cycle" : ""}" data-swap-type="${type}" title="${canCycle ? "Chạm để đổi sang phối màu khác cho " + CATALOG[type].label : ""}"><span>${CATALOG[type].label}:</span>${pairs}${canCycle ? `<span class="swap-cycle">↻</span>` : ""}</button>`);
+    chips.push(`<button class="swap-chip ${canCycle ? "cycle" : ""}" data-swap-type="${type}" title="${brickLabel(type)}"><span>${brickLabel(type)}:</span>${pairs}${canCycle ? `<span class="swap-cycle">↻</span>` : ""}</button>`);
   }
   strip.innerHTML = `
-    <div style="font-size:11.5px;color:#92400e;font-weight:700">Bảng đổi màu Bản B (cùng hình dáng & tọa độ, chạm chip có ↻ để đổi màu khác):</div>
+    <div style="font-size:11.5px;color:#92400e;font-weight:700">${t("swapHeader")}</div>
     <div class="swap-chips">${chips.join("")}</div>
   `;
   strip.querySelectorAll("[data-swap-type]").forEach(btn => {
@@ -178,33 +178,33 @@ function renderPrepChecklist() {
     list.push({ key: scopePrefix + "wheel|grey", type: "wheel", color: "grey", count: wheelTotal, isWheel: true });
   }
   const doneCount = list.filter(g => checkedPrepKeys[g.key]).length;
-  const capSuffix = (!isAB && packedResult.maxBricks > 0) ? ` / tối đa ${packedResult.maxBricks}` : "";
-  const titleTag = isAB ? "Cả 2 bản (A + B)" : `Bản ${activeVariant}`;
-  const wheelHdr = wheelTotal > 0 ? ` + ${wheelTotal} bánh xe` : "";
-  document.getElementById("prepHeader").textContent = `Chuẩn bị ${titleTag}: ${sourceBricks.length} viên${wheelHdr}${capSuffix} (${doneCount}/${list.length} nhóm)`;
+  const capSuffix = (!isAB && packedResult.maxBricks > 0) ? t("prepCapSuffix", { cap: packedResult.maxBricks }) : "";
+  const titleTag = isAB ? t("prepTagAB") : t("prepTagSingle", { v: activeVariant });
+  const wheelHdr = wheelTotal > 0 ? t("prepWheelHdr", { n: wheelTotal }) : "";
+  document.getElementById("prepHeader").textContent = t("prepHeader", { tag: titleTag, count: sourceBricks.length, wheel: wheelHdr, cap: capSuffix, done: doneCount, groups: list.length });
   document.getElementById("prepProgFill").style.width = list.length ? `${Math.round((doneCount / list.length) * 100)}%` : "0%";
   document.getElementById("btnToggleAB").classList.toggle("on", showCombinedAB);
-  document.getElementById("btnStartBuild").textContent = `Bắt đầu lắp Bản ${activeVariant} (Tầng 1) →`;
+  document.getElementById("btnStartBuild").textContent = t("btnStartBuild", { v: activeVariant });
 
   const detachedCount = packedResult.detachedCount || 0;
   const sizeSummary = Object.entries(audit.bySize)
     .sort((a, b) => CATALOG[b[0]].studs - CATALOG[a[0]].studs)
-    .map(([t, c]) => `${t}: ${isAB ? c * 2 : c}`)
+    .map(([tp, c]) => `${tp}: ${isAB ? c * 2 : c}`)
     .join(" · ");
   const wheelLine = (audit.wheelCount || 0) > 0
-    ? ` · <strong>Bánh xe rời:</strong> ${wheelTotal}`
+    ? ` · <strong>${t("auditWheelLabel")}</strong> ${wheelTotal}`
     : "";
   const il = packedResult.interlock || { totalTransitions: 0, lockedLayers: 0, crossLayers: 0, bridgedBricks: 0, sameFootprintBricks: 0 };
   const hasInterlockWarn = il.totalTransitions >= 3 && il.lockedLayers === 0;
   const interlockText = il.totalTransitions > 0
-    ? `${il.lockedLayers}/${il.totalTransitions} chuyển tầng khóa mạch · ${il.crossLayers} tầng đảo hướng · ${il.bridgedBricks} viên bắc cầu` + (il.sameFootprintBricks > 0 ? ` · ${il.sameFootprintBricks} viên trùng khuôn tầng dưới` : "")
-    : "Mô hình 1 tầng (chưa có chuyển tầng)";
+    ? t("auditInterlockVal", { locked: il.lockedLayers, total: il.totalTransitions, cross: il.crossLayers, bridged: il.bridgedBricks }) + (il.sameFootprintBricks > 0 ? t("auditInterlockSame", { same: il.sameFootprintBricks }) : "")
+    : t("auditSingleLayer");
   const auditBox = document.getElementById("auditBox");
   auditBox.className = "audit-box" + (!audit.ok ? " err" : ((packedResult.weak > 0 || hasInterlockWarn) ? " warn" : ""));
   auditBox.innerHTML = `
-    <div><strong>Đối soát Chuẩn bị ↔ Lắp ghép (Bản ${activeVariant}):</strong> ${audit.prepSum} viên chuẩn bị = ${audit.stepSum} viên trong ${packedResult.layers} tầng · <strong>${packedResult.floating} viên lơ lửng</strong> · <strong>${packedResult.overlapErrors} trùng ô</strong> · <strong>${detachedCount} viên rời thân</strong>${audit.ok ? " ✓" : " ⚠"}</div>
-    <div><strong>Tổng theo cỡ${isAB ? " (gộp A+B)" : ""}:</strong> ${sizeSummary || "0"}${wheelLine}</div>
-    <div><strong>Khóa mạch:</strong> ${interlockText}</div>
+    <div><strong>${t("auditTitle", { v: activeVariant })}</strong> ${t("auditBody", { prep: audit.prepSum, step: audit.stepSum, layers: packedResult.layers, floating: packedResult.floating, overlap: packedResult.overlapErrors, detached: detachedCount, mark: audit.ok ? " ✓" : " ⚠" })}</div>
+    <div><strong>${t("auditSizeLabel", { ab: isAB ? t("auditSizeAB") : "" })}</strong> ${sizeSummary || "0"}${wheelLine}</div>
+    <div><strong>${t("auditInterlockLabel")}</strong> ${interlockText}</div>
   `;
 
   renderSwapStrip();
@@ -214,8 +214,8 @@ function renderPrepChecklist() {
     const isChecked = !!checkedPrepKeys[g.key];
     const div = document.createElement("div");
     div.className = "prep-item" + (isChecked ? " checked" : "");
-    const colorText = g.isWheel ? "Xám (rời theo trục)" : (g.color ? COLORS[g.color].name : "Màu tùy ý");
-    const labelText = g.isWheel ? "Bánh xe" : CATALOG[g.type].label;
+    const colorText = g.isWheel ? t("wheelSub") : (g.color ? colorLabel(g.color) : t("anyColor"));
+    const labelText = g.isWheel ? t("wheelName") : brickLabel(g.type);
     const svgHtml = g.isWheel ? miniWheelSvg() : miniBrickSvg(g.type, g.color, g.type === "chassis-2x6" ? { left: false, right: false } : undefined);
     div.innerHTML = `
       <div class="prep-check">${isChecked ? "✓" : ""}</div>
@@ -256,48 +256,48 @@ function renderStepPanel() {
   const layerBricks = activeBricks.filter(b => b.z === cur - 1);
   const cumCount = activeBricks.filter(b => b.z <= cur - 1).length;
   document.getElementById("stepTitle").textContent = showAllMode
-    ? `Toàn bộ Bản ${activeVariant} (${activeBricks.length} viên · ${total} tầng)`
-    : `Bản ${activeVariant} · Tầng ${cur} / ${total}`;
+    ? t("stepTitleAll", { v: activeVariant, count: activeBricks.length, layers: total })
+    : t("stepTitleLayer", { v: activeVariant, cur, layers: total });
   document.getElementById("stepDesc").textContent = showAllMode
-    ? `Đang hiện cả mô hình 3D. Danh sách bên dưới là Tầng ${cur} (${layerBricks.length} viên · lũy kế ${cumCount}/${activeBricks.length}).`
-    : `Tầng này: ${layerBricks.length} viên · Lũy kế đã lắp: ${cumCount}/${activeBricks.length} viên`;
+    ? t("stepDescAll", { cur, layerCount: layerBricks.length, cum: cumCount, total: activeBricks.length })
+    : t("stepDescLayer", { layerCount: layerBricks.length, cum: cumCount, total: activeBricks.length });
   document.getElementById("btnShowAll").classList.toggle("on", showAllMode);
 
   const warnEl = document.getElementById("colorModeWarn");
   if (!cam.realColors) {
     warnEl.style.display = "block";
-    warnEl.textContent = "Đang bật chế độ Mã cỡ gạch: màu trên hình 3D/2D chỉ phân biệt cỡ gạch. Hãy nhặt gạch theo đúng TÊN MÀU THẬT ghi ở từng dòng bên dưới.";
+    warnEl.textContent = t("colorModeWarn");
   } else {
     warnEl.style.display = "none";
   }
 
   document.getElementById("stepParts").innerHTML = layerBricks.map((br, idx) => {
-    const orient = br.w === br.d ? "vuông" : (br.w > br.d ? "ngang" : "dọc");
+    const orient = br.w === br.d ? t("orientSquare") : (br.w > br.d ? t("orientH") : t("orientV"));
     const isDetached = detachedIds.has(br.id);
     const badges = [];
     if (isDetached) {
-      badges.push(`<span class="lock-badge detached">rời khỏi thân</span>`);
+      badges.push(`<span class="lock-badge detached">${t("badgeDetached")}</span>`);
     }
     if ((br.bridgeCount || 0) >= 2) {
-      badges.push(`<span class="lock-badge">khóa ${br.bridgeCount} viên dưới</span>`);
+      badges.push(`<span class="lock-badge">${t("badgeBridge", { n: br.bridgeCount })}</span>`);
     }
     if (br.isCross) {
-      badges.push(`<span class="lock-badge cross">đảo hướng</span>`);
+      badges.push(`<span class="lock-badge cross">${t("badgeCross")}</span>`);
     }
     const badgeHtml = badges.length ? `<span class="lock-badges">${badges.join("")}</span>` : "";
     let wheelNote = "";
     if (br.type === "chassis-2x6") {
       const wl = !(br.wheels && br.wheels.left === false);
       const wr = !(br.wheels && br.wheels.right === false);
-      wheelNote = wl && wr ? " · gắn cả 2 bên (4 bánh)" : (wl ? " · gắn trái (2 bánh)" : (wr ? " · gắn phải (2 bánh)" : " · tháo hết bánh (chỉ trục)"));
+      wheelNote = wl && wr ? t("wheelNoteBoth") : (wl ? t("wheelNoteLeft") : (wr ? t("wheelNoteRight") : t("wheelNoteNone")));
     }
     return `
     <div class="step-part-row${isDetached ? " detached" : ""}">
       <strong style="color:${isDetached ? "var(--danger)" : "var(--accent)"};min-width:20px">#${idx+1}</strong>
       ${miniBrickSvg(br.type, br.color, br.wheels)}
       <div class="step-part-body">
-        <strong>${CATALOG[br.type].label}</strong> · <span class="color-dot-inline" style="background:${COLORS[br.color].hex}"></span>${COLORS[br.color].name}${badgeHtml}
-        <div class="muted">${br.part} · ô (x:${br.x}, y:${br.y}) · ${br.w}×${br.d} (${orient})${wheelNote}</div>
+        <strong>${brickLabel(br.type)}</strong> · <span class="color-dot-inline" style="background:${COLORS[br.color].hex}"></span>${colorLabel(br.color)}${badgeHtml}
+        <div class="muted">${br.part} · (${br.x}, ${br.y}) · ${br.w}×${br.d} (${orient})${wheelNote}</div>
       </div>
     </div>
   `;
@@ -313,10 +313,10 @@ function renderInventory() {
     const used = activeBricks.filter(b => b.type === type).length;
     const row = document.createElement("div");
     row.className = "inv-row";
-    const swHtml = meta.allowed.map(c => `<span class="sw" title="${COLORS[c].name}" style="background:${COLORS[c].hex}"></span>`).join("");
+    const swHtml = meta.allowed.map(c => `<span class="sw" title="${colorLabel(c)}" style="background:${COLORS[c].hex}"></span>`).join("");
     row.innerHTML = `
       <div style="min-width:0">
-        <strong>${meta.label}</strong> <span class="muted">(1 bản dùng ${used} · 2 bản ${used * 2})</span>
+        <strong>${brickLabel(type)}</strong> <span class="muted">${t("invUsage", { one: used, two: used * 2 })}</span>
         <div class="swatches">${swHtml}</div>
       </div>
       <div class="qty-ctrl">
@@ -339,8 +339,8 @@ function renderInventory() {
   wheelRow.className = "inv-row";
   wheelRow.innerHTML = `
     <div style="min-width:0">
-      <strong>Bánh xe</strong> <span class="muted">(1 bản dùng ${wheelUsed} · 2 bản ${wheelUsed * 2})</span>
-      <div class="swatches"><span class="sw" title="Xám (bánh xe rời)" style="background:${(COLORS.grey && COLORS.grey.hex) || "#8a8f96"}"></span></div>
+      <strong>${t("wheelName")}</strong> <span class="muted">${t("invUsage", { one: wheelUsed, two: wheelUsed * 2 })}</span>
+      <div class="swatches"><span class="sw" title="${t("invWheelSwatch")}" style="background:${(COLORS.grey && COLORS.grey.hex) || "#8a8f96"}"></span></div>
     </div>
     <div class="qty-ctrl">
       <button data-d="-1">-</button>
@@ -387,9 +387,7 @@ function renderVariantBar() {
   document.getElementById("btnVarA").classList.toggle("active", activeVariant === "A");
   document.getElementById("btnVarB").classList.toggle("active", activeVariant === "B");
   document.getElementById("btnVarB").classList.toggle("vb", activeVariant === "B");
-  document.getElementById("variantHint").textContent = activeVariant === "A"
-    ? "Đang xem Bản A · Màu gốc"
-    : "Đang xem Bản B · Phối màu khác (cùng hình, cùng số gạch từng cỡ)";
+  document.getElementById("variantHint").textContent = t(activeVariant === "A" ? "variantSubA" : "variantSubB");
 }
 
 function renderAllViews() {
@@ -406,7 +404,7 @@ function renderAllViews() {
     fixPromptBox.value = buildFixPrompt(payload, lv, packedResult);
     invalidCard.classList.add("open");
     pill.className = "status-pill err";
-    pill.textContent = "Chưa thực hiện được";
+    pill.textContent = t("statusErr");
     setDetailVisibility(false);
     return;
   }
@@ -419,19 +417,19 @@ function renderAllViews() {
   const activeBricks = getActiveBricks();
   if (packedResult.overBudget) {
     pill.className = "status-pill err";
-    pill.textContent = `Vượt ${packedResult.maxBricks} gạch`;
+    pill.textContent = t("statusOver", { cap: packedResult.maxBricks });
   } else if (packedResult.warnings.length > 0) {
     pill.className = "status-pill warn";
-    pill.textContent = "Lưu ý nhẹ";
+    pill.textContent = t("statusWarn");
   } else {
     pill.className = "status-pill";
-    pill.textContent = "Vững chắc ✓";
+    pill.textContent = t("statusSolid");
   }
 
-  const brickLabel = packedResult.maxBricks > 0
-    ? `${activeBricks.length}/${packedResult.maxBricks} gạch`
-    : `${activeBricks.length} gạch`;
-  document.getElementById("vpStat").textContent = `Bản ${activeVariant} · ${brickLabel} · ${packedResult.layers} tầng`;
+  const brickLabelText = packedResult.maxBricks > 0
+    ? t("vpBrickCap", { n: activeBricks.length, cap: packedResult.maxBricks })
+    : t("vpBrickPlain", { n: activeBricks.length });
+  document.getElementById("vpStat").textContent = t("vpStat", { v: activeVariant, brick: brickLabelText, layers: packedResult.layers });
 
   renderVariantBar();
   renderLevelStrip();
@@ -493,7 +491,7 @@ async function handleJsonFileSelect(fileInput, targetTa, msgEl, closeQuickOnOk) 
   try {
     const text = await readJsonFileText(file);
     if (!text || !text.trim()) {
-      if (msgEl) msgEl.textContent = "File JSON đang rỗng — mô hình hiện tại vẫn được giữ nguyên.";
+      if (msgEl) msgEl.textContent = t("msgFileEmpty");
       return;
     }
     if (targetTa) targetTa.value = text;
@@ -501,7 +499,7 @@ async function handleJsonFileSelect(fileInput, targetTa, msgEl, closeQuickOnOk) 
     saveDraft(text);
     applyJsonText(text, msgEl, closeQuickOnOk);
   } catch (err) {
-    if (msgEl) msgEl.textContent = "Không đọc được file JSON: " + (err && err.message ? err.message : String(err));
+    if (msgEl) msgEl.textContent = t("msgFileErr", { err: err && err.message ? err.message : String(err) });
   } finally {
     if (fileInput) fileInput.value = "";
   }
@@ -513,7 +511,7 @@ function applyJsonText(rawText, msgEl, closeQuickOnOk) {
   saveDraft(text);
   try {
     const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-    if (!cleaned) throw new Error("Chưa có nội dung JSON.");
+    if (!cleaned) throw new Error("Empty JSON.");
     const parsed = JSON.parse(cleaned);
     const check = validatePayload(parsed);
     if (!check.ok) throw new Error(check.error);
@@ -525,15 +523,13 @@ function applyJsonText(rawText, msgEl, closeQuickOnOk) {
     rebuildActiveLevel(true, { preserveJsonInput: true });
     saveAppState();
     if (msgEl) {
-      msgEl.textContent = hasLinkFailure(packedResult)
-        ? "JSON có block không có liên kết — xem yêu cầu sửa bên dưới."
-        : "Đã nạp mô hình thành công!";
+      msgEl.textContent = t(hasLinkFailure(packedResult) ? "msgLoadedLinkFail" : "msgLoadedOk");
     }
     if (closeQuickOnOk) toggleQuickDrawer(false);
     switchTab("prep");
     resetPageZoom();
   } catch (err) {
-    if (msgEl) msgEl.textContent = "Lỗi JSON: " + err.message;
+    if (msgEl) msgEl.textContent = t("msgJsonErr", { err: err.message });
   }
 }
 
@@ -545,9 +541,7 @@ function toggleQuickDrawer(forceOpen) {
   btn.classList.toggle("on", next);
   if (next) {
     const ta = document.getElementById("quickJsonInput");
-    document.getElementById("quickJsonMsg").textContent = ta.value.trim()
-      ? "Đang giữ bản nháp lần trước — bấm Nạp mô hình hoặc Xóa."
-      : "";
+    document.getElementById("quickJsonMsg").textContent = ta.value.trim() ? t("draftKept") : "";
   } else {
     resetPageZoom();
   }
@@ -616,10 +610,10 @@ quickJsonFileEl.addEventListener("change", () => {
 document.getElementById("btnQuickCopy").addEventListener("click", () => {
   const msg = document.getElementById("quickJsonMsg");
   if (!quickInputEl.value.trim()) {
-    msg.textContent = "Ô JSON đang trống — chưa có nội dung để copy.";
+    msg.textContent = t("msgEmptyCopy");
     return;
   }
-  copyTextSafe(quickInputEl.value, quickInputEl, msg, "Đã copy JSON vào bộ nhớ tạm.");
+  copyTextSafe(quickInputEl.value, quickInputEl, msg, t("msgCopied"));
 });
 document.getElementById("btnQuickClear").addEventListener("click", () => {
   quickInputEl.value = "";
@@ -637,7 +631,7 @@ document.getElementById("btnQuickPaste").addEventListener("click", async () => {
     if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error("not-supported");
     const txt = await navigator.clipboard.readText();
     if (!txt || !txt.trim()) {
-      msg.textContent = "Clipboard đang trống. Hãy Copy khung JSON trước rồi bấm lại.";
+      msg.textContent = t("msgClipEmpty");
       return;
     }
     ta.value = txt;
@@ -645,14 +639,14 @@ document.getElementById("btnQuickPaste").addEventListener("click", async () => {
     applyJsonText(txt, msg, true);
   } catch (_) {
     ta.focus();
-    msg.textContent = "Trình duyệt chặn đọc Clipboard tự động — hãy nhấn giữ (hoặc Ctrl+V) để dán vào ô trên rồi bấm Nạp mô hình.";
+    msg.textContent = t("msgClipBlocked");
   }
 });
 
 document.getElementById("btnCopyFixPrompt").addEventListener("click", () => {
   const ta = document.getElementById("fixPromptBox");
   const msg = document.getElementById("fixCopyMsg");
-  copyTextSafe(ta.value, ta, msg, "Đã copy yêu cầu sửa — hãy dán vào cuộc trò chuyện trước đó để tạo lại JSON.");
+  copyTextSafe(ta.value, ta, msg, t("msgCopiedFix"));
 });
 document.getElementById("btnFixPasteNew").addEventListener("click", () => {
   toggleQuickDrawer(true);
@@ -711,7 +705,7 @@ document.getElementById("btnExplode").addEventListener("click", (e) => {
 });
 document.getElementById("btnColorMode").addEventListener("click", (e) => {
   cam.realColors = !cam.realColors;
-  e.target.textContent = cam.realColors ? "Màu thật" : "Mã cỡ gạch";
+  e.target.textContent = t(cam.realColors ? "btnColorReal" : "btnColorSize");
   e.target.classList.toggle("on", !cam.realColors);
   render3D(); renderStepPanel();
 });
@@ -743,10 +737,10 @@ document.getElementById("btnLoadJson").addEventListener("click", () => {
 document.getElementById("btnCopyJson").addEventListener("click", () => {
   const msg = document.getElementById("jsonMsg");
   if (!fullJsonInputEl.value.trim()) {
-    msg.textContent = "Ô JSON đang trống — chưa có nội dung để copy.";
+    msg.textContent = t("msgEmptyCopy");
     return;
   }
-  copyTextSafe(fullJsonInputEl.value, fullJsonInputEl, msg, "Đã copy JSON vào bộ nhớ tạm.");
+  copyTextSafe(fullJsonInputEl.value, fullJsonInputEl, msg, t("msgCopied"));
 });
 document.getElementById("btnResetDefaultModel").addEventListener("click", () => {
   clearSavedState();
@@ -831,11 +825,13 @@ if (restoredFrom === "hash" && shouldResetStep) {
 }
 function renderVersionBadge() {
   const data = (typeof window !== "undefined" && window.BRICK_CATALOG_DATA) || {};
-  const ver = data.appVersion || data.version || "1.7.2";
+  const ver = data.appVersion || data.version || "1.8.0";
   const date = data.updateDate || "";
   const hash = data.buildHash || "";
   const shortText = hash ? `v${ver} · ${hash}` : `v${ver}`;
-  const fullTitle = `Phiên bản ${ver}${date ? " · " + date : ""}${hash ? " · build " + hash : ""}`;
+  const fullTitle = typeof t === "function"
+    ? t("verTitle", { ver, date: date ? " · " + date : "", hash: hash ? " · build " + hash : "" })
+    : `Phiên bản ${ver}${date ? " · " + date : ""}${hash ? " · build " + hash : ""}`;
   const badge = document.getElementById("appVersionBadge");
   if (badge) {
     badge.textContent = shortText;
@@ -847,6 +843,14 @@ function renderVersionBadge() {
   }
 }
 
+const langBtnEl = document.getElementById("btnLangToggle");
+if (langBtnEl) {
+  langBtnEl.addEventListener("click", () => {
+    setLang(getLang() === "vi" ? "en" : "vi");
+  });
+}
+
+applyStaticTranslations();
 renderVersionBadge();
 renderZoomBadge();
 renderStorageStatus();

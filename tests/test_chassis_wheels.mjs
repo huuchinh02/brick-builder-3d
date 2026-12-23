@@ -44,7 +44,7 @@ function loadEnv(mode) {
   vm.createContext(sandbox);
 
   if (mode === "root") {
-    for (const rel of ["js/catalog.generated.js", "js/packer.js", "js/renderer3d.js"]) {
+    for (const rel of ["js/catalog.generated.js", "js/packer-core.js", "js/packer.js", "js/renderer3d.js"]) {
       vm.runInContext(fs.readFileSync(path.join(ROOT, rel), "utf8"), sandbox, { filename: rel });
     }
   } else if (mode === "viewer") {
