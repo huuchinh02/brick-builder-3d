@@ -18,9 +18,11 @@
    - Với `chassis-2x6`: có thể gắn/tháo bánh theo từng bên qua `wheels: { "left": bool, "right": bool }` (tách đếm `wheel` trong `defaultInventory`), và **cấm** đặt gạch sát 2 sườn dài có trục trên cùng tầng `z` (dù tháo bánh).
    - Tự rà **Pre-flight Checklist** trước khi trả lời.
 4. **Định dạng đầu ra:**
-   - Trả về **1 khối code ```` ```json ```` duy nhất, copiable** (không chèn comment `//` hay trailing comma).
+   - **Khi có sandbox và đã verify pass (`ok == true`):** **bắt buộc xuất luôn file `.json` tải về được** (tên dạng `<model-slug>.json`) để người dùng import thẳng qua nút **`Import .json`** trên Web Viewer, đồng thời kèm 1 khối code ```` ```json ```` copiable.
+   - **Khi không có sandbox:** chỉ trả về **1 khối code ```` ```json ```` duy nhất, copiable** (chỉ tạo file `.json` khi người dùng chủ động yêu cầu).
+   - Không chèn comment `//` hay trailing comma trong JSON.
    - **Không** sinh mã HTML viewer (`web_code_canvas` chỉ dùng ở Mode 2).
-   - Thêm tối đa 2–3 dòng tóm tắt ngắn (tên mô hình, số tầng, `maxBricks`, hướng dẫn bấm nút `Nạp JSON` trên Web Viewer để xem ngay).
+   - Thêm tối đa 2–3 dòng tóm tắt ngắn (tên mô hình, số tầng, `maxBricks`, hướng dẫn bấm nút `Nạp JSON` hoặc `Import .json` trên Web Viewer để xem ngay).
 
 ## Repair Mode (khi người dùng dán prompt lỗi từ `#invalidJsonCard`)
 

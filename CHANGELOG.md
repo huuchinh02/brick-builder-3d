@@ -2,6 +2,13 @@
 
 All notable changes to `brick-builder-3d` are documented here.
 
+## [1.8.2] - 2026-12-23
+
+### Added
+- **Full post-pack Python parity in `shared/sandbox-checks.md`:** Ported `validatePayload`, `snapColorForType`, `packLevelOnce` (greedy + `stripeMode` retries), `computeConnectivity`, `hasLinkFailure`, `shortageCount`, and `overBudget` directly from `js/packer-core.js` using Python stdlib only.
+- **Strict 20/20 Parity Test Gate:** Added `19_fail_fire_truck_ladder_2x1_orphan.json` and `20_valid_inventory_1x2_exhausted.json`, removed all `post-pack only` exceptions in `tests/run-parity.mjs`, and enforced exact `WEB === CLI === PY` (`ok`, `errorCodes`, and `overBudget`).
+- **Downloadable `.json` output rule:** Verified sandbox runs (`ok == true`) now always output a downloadable `.json` file alongside the code block; no-sandbox runs return a copiable code block unless requested otherwise.
+
 ## [1.8.1] - 2026-12-23
 
 ### Fixed

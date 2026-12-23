@@ -1,4 +1,4 @@
-# Payload Schema & Quy tắc Thiết kế (`brick-builder-3d` v1.8.1)
+# Payload Schema & Quy tắc Thiết kế (`brick-builder-3d` v1.8.2)
 
 > Single Source of Truth cho bảng màu, cỡ gạch và tồn kho mặc định là `references/brick-catalog.json`.
 
@@ -28,7 +28,7 @@
 }
 ```
 
-- **Field bắt buộc (Validator v1.8.1 chặn nếu sai):**
+- **Field bắt buộc (Validator v1.8.2 chặn nếu sai):**
   - `levels`: mảng không rỗng các object.
   - Mỗi `level` phải có `boxes` (mảng) hoặc `chassis` (mảng) với tổng số phần tử `>= 1`.
   - Mỗi `box`: `x, y, z` là số hữu hạn (`z >= 0`), `w, d, h` là số hữu hạn `> 0`.

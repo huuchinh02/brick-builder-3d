@@ -1,0 +1,21 @@
+{
+  "title": "Inventory 1x2 & MaxBricks Exhausted",
+  "maxBricks": 2,
+  "defaultInventory": {
+    "2x6": 1,
+    "2x4": 0,
+    "2x2": 0,
+    "1x2": 0,
+    "chassis-2x6": 0,
+    "wheel": 0
+  },
+  "levels": [
+    {
+      "boxes": [
+        { "x": 0, "y": 0, "z": 0, "w": 6, "d": 2, "h": 1, "color": "navy" },
+        { "x": 0, "y": 0, "z": 1, "w": 4, "d": 2, "h": 1, "color": "sky" },
+        { "x": 0, "y": 0, "z": 2, "w": 2, "d": 2, "h": 1, "color": "coral" }
+      ]
+    }
+  ]
+}

@@ -825,7 +825,7 @@ if (restoredFrom === "hash" && shouldResetStep) {
 }
 function renderVersionBadge() {
   const data = (typeof window !== "undefined" && window.BRICK_CATALOG_DATA) || {};
-  const ver = data.appVersion || data.version || "1.8.1";
+  const ver = data.appVersion || data.version || "1.8.2";
   const date = data.updateDate || "";
   const hash = data.buildHash || "";
   const shortText = hash ? `v${ver} · ${hash}` : `v${ver}`;

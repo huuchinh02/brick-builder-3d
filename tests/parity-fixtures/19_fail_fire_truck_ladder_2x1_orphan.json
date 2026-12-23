@@ -1,0 +1,20 @@
+{
+  "title": "Xe Cuu Hoa Thang Cao (2x1 Ladder Orphan Regression)",
+  "maxBricks": 220,
+  "levels": [
+    {
+      "boxes": [
+        { "x": 0, "y": 0, "z": 0, "w": 24, "d": 6, "h": 1, "color": "coral", "part": "Base" },
+        { "x": 18, "y": 0, "z": 1, "w": 6, "d": 6, "h": 6, "color": "navy", "part": "Tower" },
+        { "x": 24, "y": 1, "z": 7, "w": 2, "d": 1, "h": 1, "color": "cream", "part": "Ladder L8" },
+        { "x": 24, "y": 4, "z": 7, "w": 2, "d": 1, "h": 1, "color": "cream", "part": "Ladder R8" },
+        { "x": 26, "y": 1, "z": 8, "w": 2, "d": 1, "h": 1, "color": "cream", "part": "Ladder L9" },
+        { "x": 26, "y": 4, "z": 8, "w": 2, "d": 1, "h": 1, "color": "cream", "part": "Ladder R9" },
+        { "x": 28, "y": 1, "z": 9, "w": 2, "d": 1, "h": 1, "color": "cream", "part": "Ladder L10" },
+        { "x": 28, "y": 4, "z": 9, "w": 2, "d": 1, "h": 1, "color": "cream", "part": "Ladder R10" },
+        { "x": 30, "y": 1, "z": 10, "w": 2, "d": 1, "h": 1, "color": "cream", "part": "Ladder L11" },
+        { "x": 30, "y": 4, "z": 10, "w": 2, "d": 1, "h": 1, "color": "cream", "part": "Ladder R11" }
+      ]
+    }
+  ]
+}
