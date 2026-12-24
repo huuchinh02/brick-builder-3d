@@ -67,7 +67,7 @@ def compute_build_hash() -> str:
 
 def generate_catalog_js(cat_data: dict, default_payload: dict, build_hash: str) -> str:
     js_data = dict(cat_data)
-    app_version = js_data.get("appVersion") or js_data.get("version") or "1.8.2"
+    app_version = js_data.get("appVersion") or js_data.get("version") or "1.8.3"
     update_date = js_data.get("updateDate") or ""
     js_data["appVersion"] = app_version
     js_data["updateDate"] = update_date

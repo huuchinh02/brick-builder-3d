@@ -2,6 +2,12 @@
 
 All notable changes to `brick-builder-3d` are documented here.
 
+## [1.8.3] - 2026-12-24
+
+### Added
+- **Gemini-only Google Drive fallback on `permission denied`:** Added Step 2 fallback in `skills/brick-builder-3d/SKILL.md` (explicitly scoped to Gemini only) to download & extract `brick-builder-3d.zip` from Google Drive (including *Shared with me*) when connected, or guide enabling Google Drive in `Settings -> Connected apps` / manual attachment.
+- **README highlights:** Documented Gemini upload constraints (`.md/.json/.html` only), full post-pack Python sandbox parity & retry rules, downloadable `.json` output behavior, and Google Drive sharing fallback.
+
 ## [1.8.2] - 2026-12-23
 
 ### Added

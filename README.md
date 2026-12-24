@@ -4,7 +4,7 @@
 
 **Offline 3D DUPLO-style brick viewer, structural packer & dual-colorway build guide — zero dependencies, zero CDN.**
 
-[![Version](https://img.shields.io/badge/version-1.7.2-0284c7?style=flat-square)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.8.3-0284c7?style=flat-square)](./CHANGELOG.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/huuchinh02/brick-builder-3d/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/huuchinh02/brick-builder-3d/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero%20CDN-64748b?style=flat-square)](#architecture)
@@ -205,9 +205,23 @@ brick-builder-3d/
 
 | Mode | Trigger | Loaded Files |
 | :--- | :--- | :--- |
-| **Mode 1 — JSON (Default)** | Design/edit brick models or paste `#invalidJsonCard` fix prompts | `mode-json.md`, `brick-catalog.json`, `payload-schema.md` |
+| **Mode 1 — JSON (Default)** | Design/edit brick models or paste `#invalidJsonCard` fix prompts | `mode-json.md`, `brick-catalog.json`, `payload-schema.md`, `shared/sandbox-checks.md` |
 | **Mode 2a — Viewer only** | `"mở viewer"`, `"xuất html"`, `"mở trình xem"` | `mode-viewer.md`, `templates/viewer.html` |
-| **Mode 2b — Viewer + Model** | Request HTML viewer together with a new model | All 5 files (replaces payload between `/*__PAYLOAD_START__*/` and `/*__PAYLOAD_END__*/`) |
+| **Mode 2b — Viewer + Model** | Request HTML viewer together with a new model | All 5 files above + `shared/sandbox-checks.md` (replaces payload between `/*__PAYLOAD_START__*/` and `/*__PAYLOAD_END__*/`) |
+
+> [!IMPORTANT]
+> **Gemini Skill Upload & Sandbox Notes**
+> - **Only `.md`, `.json`, and `.html` files** are packaged in `dist/brick-builder-3d.zip`. Gemini Skills rejects `.mjs`/`.js` uploads, so `shared/check-json.mjs` and `shared/packer-core.js` stay in the repo strictly for local development and CI (`npm run test:parity`).
+> - **With Python sandbox (Gemini Cloud Sandbox):** the skill runs the full 1:1 post-pack validator (`run_preflight_checks` in `shared/sandbox-checks.md`, verified **20/20 strict parity** against `js/packer-core.js`). Failed JSONs auto-repair up to **5 iterations**, and verified outputs (`ok == true`) automatically provide a **downloadable `.json` file** ready for `Import .json` on the Web Viewer.
+> - **Without a sandbox:** the agent warns **once**, performs at most **1 self-review round** against `payload-schema.md`, and returns a copiable JSON block (creating a downloadable file only when explicitly requested). Any edge issue caught on import can be repaired via `#invalidJsonCard`.
+
+> [!TIP]
+> **Sharing the Skill via Google Drive on Gemini (`permission denied` fallback)**
+> - When sharing this skill with others on Gemini, a user may hit `permission denied` if the skill resource folder is not accessible directly in their chat sandbox.
+> - Store `dist/brick-builder-3d.zip` in Google Drive and share it with your collaborators.
+> - **Gemini-only fallback (in `SKILL.md` v1.8.3+):** if reading a skill resource returns `permission denied`, Gemini checks whether **Google Drive** is connected:
+>   - **Connected:** locates, downloads, and extracts `brick-builder-3d.zip` from Google Drive (including ***Shared with me***).
+>   - **Not connected:** prompts the user to enable Google Drive in **Settings → Connected apps** (or attach the required files manually).
 
 ---
 

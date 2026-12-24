@@ -1,6 +1,6 @@
 {
   "name": "brick-builder-3d",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "private": true,
   "description": "Offline 3D DUPLO-style brick viewer, structural packer & 2-mode Gemini Skill",
   "scripts": {
