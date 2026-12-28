@@ -2,6 +2,12 @@
 
 All notable changes to `brick-builder-3d` are documented here.
 
+## [1.8.4] - 2026-12-29
+
+### Added
+- **2D slice top-down projection for deeper layers (`drawSlice2D`):** Displays all lower layers `0 <= x.z < z - 1` as a uniform flat `#e8edf3` footprint with a subtle dotted outer silhouette (no alpha stacking) plus ghosted `chassis-2x6` axles/wheels below the dashed `z - 1` support layer.
+- **4-item `.slice-legend` (VI/EN):** Added `Deeper layers (< z - 1)` / `Các tầng sâu hơn (< z - 1)` legend entry and `.leg-deep` styling.
+
 ## [1.8.3] - 2026-12-24
 
 ### Added

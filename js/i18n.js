@@ -104,7 +104,8 @@ const UI_I18N = {
     btnPrevStep: "← Trước",
     btnNextStep: "Sau →",
     legSolid: "Tầng hiện tại",
-    legDash: "Tầng dưới (để tựa)",
+    legDash: "Tầng dưới liền kề (z - 1)",
+    legDeep: "Các tầng sâu hơn (< z - 1)",
     legErr: "Rời khỏi thân",
     colorModeWarn: "Đang bật chế độ Mã cỡ gạch: màu trên hình 3D/2D chỉ phân biệt cỡ gạch. Hãy nhặt gạch theo đúng TÊN MÀU THẬT ghi ở từng dòng bên dưới.",
     badgeDetached: "rời khỏi thân",
@@ -228,7 +229,8 @@ const UI_I18N = {
     btnPrevStep: "← Prev",
     btnNextStep: "Next →",
     legSolid: "Current layer",
-    legDash: "Layer below (support)",
+    legDash: "Layer below (z - 1)",
+    legDeep: "Deeper layers (< z - 1)",
     legErr: "Detached",
     colorModeWarn: "Size-code mode is on: 3D/2D colors only distinguish brick sizes. Pick real bricks by the TRUE COLOR NAME on each row below.",
     badgeDetached: "detached",
@@ -401,6 +403,7 @@ function applyStaticTranslations() {
   setText("btnNextStep", "btnNextStep");
   setText("legSolidText", "legSolid");
   setText("legDashText", "legDash");
+  setText("legDeepText", "legDeep");
   setText("legErrText", "legErr");
 
   setText("invCardTitle", "invTitle");

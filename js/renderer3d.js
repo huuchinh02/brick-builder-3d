@@ -1053,20 +1053,118 @@ function drawSlice2D() {
   ctx.textAlign = "center";
   ctx.fillText("Y↓", padLeft - 12, padTop + rows * cell + 10);
 
+  const curBricks = activeBricks.filter(x => x.z === z);
+
   if (z > 0) {
-    for (const br of activeBricks.filter(x => x.z === z - 1)) {
+    const phys2d = getPhysicalMetrics();
+    const adjBricks = activeBricks.filter(x => x.z === z - 1);
+    const upperOccXY = new Set();
+    for (const br of adjBricks) {
+      for (let dx = 0; dx < br.w; dx++) {
+        for (let dy = 0; dy < br.d; dy++) {
+          upperOccXY.add(`${br.x + dx},${br.y + dy}`);
+        }
+      }
+    }
+    for (const br of curBricks) {
+      for (let dx = 0; dx < br.w; dx++) {
+        for (let dy = 0; dy < br.d; dy++) {
+          upperOccXY.add(`${br.x + dx},${br.y + dy}`);
+        }
+      }
+    }
+
+    // 1. Deeper layers (0 <= x.z < z - 1): top-down footprint projection with NO alpha stacking
+    if (z >= 2) {
+      const deepTopByXY = new Map();
+      const deepChassis = [];
+      for (const br of activeBricks) {
+        if (br.z >= z - 1) continue;
+        if (br.type === "chassis-2x6") deepChassis.push(br);
+        for (let dx = 0; dx < br.w; dx++) {
+          for (let dy = 0; dy < br.d; dy++) {
+            const cx = br.x + dx, cy = br.y + dy;
+            const k = `${cx},${cy}`;
+            const prev = deepTopByXY.get(k);
+            if (!prev || br.z > prev.z) deepTopByXY.set(k, { x: cx, y: cy, z: br.z });
+          }
+        }
+      }
+
+      // Ghosted axles/wheels for chassis in deeper layers
+      for (const br of deepChassis) {
+        const specs = getChassisPartSpecs(br, 0, phys2d);
+        ctx.fillStyle = "rgba(100,116,139,0.16)";
+        ctx.strokeStyle = "rgba(100,116,139,0.32)";
+        ctx.lineWidth = 0.7;
+        for (const ax of specs.axles) {
+          ctx.fillRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+          ctx.strokeRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+        }
+        ctx.fillStyle = "rgba(100,116,139,0.20)";
+        ctx.strokeStyle = "rgba(100,116,139,0.36)";
+        ctx.lineWidth = 0.7;
+        for (const wd of specs.wheels) {
+          ctx.fillRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+          ctx.strokeRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+        }
+      }
+
+      // Uniform light fill only on cells NOT covered by z-1 or z
+      ctx.fillStyle = "#e8edf3";
+      for (const [k, pt] of deepTopByXY.entries()) {
+        if (upperOccXY.has(k)) continue;
+        const rx = padLeft + (pt.x - b.minX) * cell;
+        const ry = padTop + (pt.y - b.minY) * cell;
+        ctx.fillRect(rx + 0.5, ry + 0.5, cell - 1, cell - 1);
+      }
+
+      // Subtle outer silhouette border for the projected deeper footprint
+      ctx.strokeStyle = "rgba(100,116,139,0.28)";
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      for (const [k, pt] of deepTopByXY.entries()) {
+        if (upperOccXY.has(k)) continue;
+        const x0 = padLeft + (pt.x - b.minX) * cell;
+        const y0 = padTop + (pt.y - b.minY) * cell;
+        if (!deepTopByXY.has(`${pt.x},${pt.y - 1}`)) { ctx.moveTo(x0, y0 + 0.5); ctx.lineTo(x0 + cell, y0 + 0.5); }
+        if (!deepTopByXY.has(`${pt.x},${pt.y + 1}`)) { ctx.moveTo(x0, y0 + cell - 0.5); ctx.lineTo(x0 + cell, y0 + cell - 0.5); }
+        if (!deepTopByXY.has(`${pt.x - 1},${pt.y}`)) { ctx.moveTo(x0 + 0.5, y0); ctx.lineTo(x0 + 0.5, y0 + cell); }
+        if (!deepTopByXY.has(`${pt.x + 1},${pt.y}`)) { ctx.moveTo(x0 + cell - 0.5, y0); ctx.lineTo(x0 + cell - 0.5, y0 + cell); }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 2. Adjacent layer (x.z === z - 1): direct support zone
+    for (const br of adjBricks) {
+      if (br.type === "chassis-2x6") {
+        const specs = getChassisPartSpecs(br, 0, phys2d);
+        ctx.fillStyle = "rgba(100,116,139,0.22)";
+        ctx.strokeStyle = "rgba(51,65,85,0.42)";
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([3, 2]);
+        for (const ax of specs.axles) {
+          ctx.fillRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+          ctx.strokeRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+        }
+        for (const wd of specs.wheels) {
+          ctx.fillRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+          ctx.strokeRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+        }
+        ctx.setLineDash([]);
+      }
       const rx = padLeft + (br.x - b.minX) * cell, ry = padTop + (br.y - b.minY) * cell;
-      ctx.fillStyle = "rgba(100,116,139,0.12)";
+      ctx.fillStyle = "rgba(100,116,139,0.16)";
       ctx.fillRect(rx + 1, ry + 1, br.w * cell - 2, br.d * cell - 2);
-      ctx.strokeStyle = "rgba(15,23,42,0.48)";
+      ctx.strokeStyle = "rgba(15,23,42,0.52)";
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 3]);
       ctx.strokeRect(rx + 1, ry + 1, br.w * cell - 2, br.d * cell - 2);
       ctx.setLineDash([]);
     }
   }
-
-  const curBricks = activeBricks.filter(x => x.z === z);
   curBricks.forEach((br, idx) => {
     const rx = padLeft + (br.x - b.minX) * cell, ry = padTop + (br.y - b.minY) * cell;
     const hex = cam.realColors ? COLORS[br.color].hex : SIZE_COLORS[br.type];

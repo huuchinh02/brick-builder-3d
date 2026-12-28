@@ -1,15 +1,15 @@
 ---
 name: brick-builder-3d
 description: Thiet ke va xuat mo hinh lap ghep gach 3D kieu DUPLO (JSON nap nhanh hoac HTML viewer tuong tac offline). Kich hoat khi nguoi dung yeu cau thiet ke/xay/sua mo hinh gach 3D, xuat JSON mo hinh gach, dan prompt sua loi tu #invalidJsonCard, hoac yeu cau mo trinh xem 3D ("mo viewer", "mo app", "tao app", "xuat html", "mo trinh xem"). KHONG kich hoat cho prompt tao anh (Google Banana, Midjourney, Imagen), tranh 2D anime/minh hoa, hoac thiet ke kien truc khong lien quan gach DUPLO.
-version: "1.8.3"
-update_date: "2026-12-24"
+version: "1.8.4"
+update_date: "2026-12-29"
 ---
 
 # Brick Builder 3D (Router)
 
 - **Author:** Nguyen Huu Chinh
-- **Version:** 1.8.3
-- **Update Date:** 2026-12-24
+- **Version:** 1.8.4
+- **Update Date:** 2026-12-29
 
 ## Dieu huong Mode (Bat buoc thuc hien dau tien)
 
@@ -54,4 +54,4 @@ Chi doc dung tap file tuong ung voi yeu cau cua nguoi dung (lazy-load):
 
 Cuoi phan hoi, them 1 dong tom tat ngan:
 
-`[Skill: brick-builder-3d v1.8.3 | Mode: <1-JSON | 1-Repair | 2a-Viewer | 2b-Viewer+Model>]`
+`[Skill: brick-builder-3d v1.8.4 | Mode: <1-JSON | 1-Repair | 2a-Viewer | 2b-Viewer+Model>]`

@@ -327,7 +327,8 @@
   }
   .slice-legend span { display: inline-flex; align-items: center; gap: 5px; }
   .leg-solid { width: 14px; height: 10px; border: 2px solid #0f172a; border-radius: 2px; background: #e2e8f0; display: inline-block; }
-  .leg-dash { width: 14px; height: 10px; border: 1.4px dashed #475569; border-radius: 2px; background: rgba(100,116,139,.14); display: inline-block; }
+  .leg-dash { width: 14px; height: 10px; border: 1.4px dashed #475569; border-radius: 2px; background: rgba(100,116,139,.16); display: inline-block; }
+  .leg-deep { width: 14px; height: 10px; border: 1px dotted rgba(100,116,139,.55); border-radius: 2px; background: #e8edf3; display: inline-block; }
   .leg-err { width: 14px; height: 10px; border: 2px dashed #dc2626; border-radius: 2px; background: rgba(220,38,38,.08); display: inline-block; }
   .step-parts { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; min-width: 0; }
   .step-part-row { display: flex; align-items: center; gap: 8px; background: var(--panel-2); border: 1px solid #e2e8f0; padding: 7px 10px; border-radius: 9px; font-size: 12px; color: var(--text); }
