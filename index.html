@@ -190,13 +190,34 @@
         <input type="range" id="stepSlider" class="step-slider" min="1" max="7" value="1">
         <button class="step-btn" id="btnNextStep">Sau →</button>
       </div>
-      <div class="slice-wrap">
-        <canvas id="sliceCanvas" width="322" height="180"></canvas>
+      <div class="slice-wrap" id="sliceWrap">
+        <div class="slice-toolbar">
+          <div class="slice-tool-group">
+            <button type="button" class="slice-tool-btn" id="btnSliceCrop" aria-pressed="false">Phóng tầng này</button>
+            <button type="button" class="slice-tool-btn" id="btnSliceRotate" aria-pressed="false">↻ Xoay 90°</button>
+          </div>
+          <div class="slice-tool-group slice-zoom-group" id="sliceZoomGroup">
+            <button type="button" class="slice-tool-btn icon" id="btnSliceZoomOut" aria-label="Thu nhỏ 2D">−</button>
+            <button type="button" class="slice-tool-btn zoom-fit" id="btnSliceZoomFit" aria-label="Vừa khung">Vừa khung</button>
+            <button type="button" class="slice-tool-btn icon" id="btnSliceZoomIn" aria-label="Phóng to 2D">＋</button>
+          </div>
+          <button type="button" class="slice-tool-btn max-btn" id="btnMax2d" aria-label="Phóng to mặt cắt 2D" title="Mở toàn màn hình 2D">⤢</button>
+        </div>
+        <div class="slice-scroll" id="sliceScroll">
+          <div class="slice-stage" id="sliceStage">
+            <canvas id="sliceCanvas" width="322" height="180"></canvas>
+          </div>
+        </div>
         <div class="slice-legend">
           <span><i class="leg-solid"></i> <span id="legSolidText">Tầng hiện tại</span></span>
           <span><i class="leg-dash"></i> <span id="legDashText">Tầng dưới liền kề (z - 1)</span></span>
           <span><i class="leg-deep"></i> <span id="legDeepText">Các tầng sâu hơn (&lt; z - 1)</span></span>
           <span><i class="leg-err"></i> <span id="legErrText">Rời khỏi thân</span></span>
+        </div>
+        <div class="slice-fs-nav" id="sliceFsNav">
+          <button type="button" class="step-btn" id="btnFsPrevStep">← Trước</button>
+          <span class="slice-fs-label" id="sliceFsLabel">Tầng 1 / 1</span>
+          <button type="button" class="step-btn" id="btnFsNextStep">Sau →</button>
         </div>
       </div>
       <div id="stepParts" class="step-parts">

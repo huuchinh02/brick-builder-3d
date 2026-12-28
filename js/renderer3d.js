@@ -1009,51 +1009,148 @@ function miniBrickSvg(type, colorKey, wheelsOpt) {
 
 function drawSlice2D() {
   const sc = document.getElementById("sliceCanvas");
+  if (!sc) return;
   const ctx = sc.getContext("2d");
   if (!packedResult) return;
+  const sv = (typeof sliceView !== "undefined" && sliceView)
+    ? sliceView
+    : { fullscreen: false, crop: false, rotated: false, zoom: 1.0, panX: 0, panY: 0, lastLayerKey: "" };
   const activeBricks = getActiveBricks();
   const detachedIds = packedResult.detachedIds || new Set();
   const z = Math.min(packedResult.layers - 1, Math.max(0, activeStep - 1));
-  const b = packedResult.bounds;
-  const cols = b.maxX - b.minX + 1, rows = b.maxY - b.minY + 1;
-  const padLeft = 28, padTop = 26, padRight = 22, padBottom = 18;
-  const cell = Math.max(14, Math.min(34, Math.floor(276 / Math.max(cols, 4)), Math.floor(190 / Math.max(rows, 3))));
-  sc.width = cols * cell + padLeft + padRight;
-  sc.height = rows * cell + padTop + padBottom;
+  const curBricks = activeBricks.filter(x => x.z === z);
+  const fullB = packedResult.bounds;
+
+  // Smart crop: bounding box of curBricks + 2-cell margin, clamped to full bounds
+  let vb = fullB;
+  if (sv.crop && curBricks.length > 0) {
+    let cMinX = Infinity, cMaxX = -Infinity, cMinY = Infinity, cMaxY = -Infinity;
+    for (const br of curBricks) {
+      if (br.x < cMinX) cMinX = br.x;
+      if (br.x + br.w - 1 > cMaxX) cMaxX = br.x + br.w - 1;
+      if (br.y < cMinY) cMinY = br.y;
+      if (br.y + br.d - 1 > cMaxY) cMaxY = br.y + br.d - 1;
+    }
+    vb = {
+      minX: Math.max(fullB.minX, cMinX - 2),
+      maxX: Math.min(fullB.maxX, cMaxX + 2),
+      minY: Math.max(fullB.minY, cMinY - 2),
+      maxY: Math.min(fullB.maxY, cMaxY + 2)
+    };
+  }
+
+  const mCols = vb.maxX - vb.minX + 1;
+  const mRows = vb.maxY - vb.minY + 1;
+  const dispCols = sv.rotated ? mRows : mCols;
+  const dispRows = sv.rotated ? mCols : mRows;
+
+  const padLeft = 28, padTop = 26, padRight = 24, padBottom = 20;
+  const scrollEl = document.getElementById("sliceScroll");
+  const wrapEl = document.getElementById("sliceWrap");
+  const winW = (typeof window !== "undefined" && window.innerWidth) || 390;
+  const winH = (typeof window !== "undefined" && window.innerHeight) || 720;
+  const isMobile = winW <= 640;
+
+  let availW, availH;
+  if (sv.fullscreen) {
+    availW = Math.max(240, (scrollEl && scrollEl.clientWidth > 0 ? scrollEl.clientWidth : winW - 20) - 8);
+    availH = Math.max(220, (scrollEl && scrollEl.clientHeight > 0 ? scrollEl.clientHeight : winH - 160) - 8);
+  } else {
+    const rawW = (scrollEl && scrollEl.clientWidth > 0)
+      ? scrollEl.clientWidth
+      : ((wrapEl && wrapEl.clientWidth > 0) ? wrapEl.clientWidth - 18 : winW - 44);
+    availW = Math.max(240, rawW - 4);
+    availH = Math.max(220, Math.min(340, winH * 0.44));
+  }
+
+  const minCell = sv.fullscreen ? (isMobile ? 16 : 14) : (isMobile ? 22 : 16);
+  const maxCell = sv.fullscreen ? 52 : 40;
+  const fitW = Math.floor((availW - padLeft - padRight) / Math.max(dispCols, 4));
+  const fitH = Math.floor((availH - padTop - padBottom) / Math.max(dispRows, 3));
+  const cell = sv.fullscreen
+    ? Math.max(minCell, Math.min(maxCell, fitW, fitH))
+    : Math.max(minCell, Math.min(maxCell, Math.min(fitW, Math.max(fitH, minCell))));
+
+  const cssW = dispCols * cell + padLeft + padRight;
+  const cssH = dispRows * cell + padTop + padBottom;
+  const dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, 2.5);
+  sc.width = Math.max(1, Math.round(cssW * dpr));
+  sc.height = Math.max(1, Math.round(cssH * dpr));
+  if (sc.style) {
+    sc.style.width = `${cssW}px`;
+    sc.style.height = `${cssH}px`;
+  }
+  if (typeof ctx.setTransform === "function") {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  const mapRect = (x0, y0, x1, y1) => {
+    if (sv.rotated) {
+      return {
+        x: padLeft + (y0 - vb.minY) * cell,
+        y: padTop + (x0 - vb.minX) * cell,
+        w: (y1 - y0) * cell,
+        h: (x1 - x0) * cell
+      };
+    }
+    return {
+      x: padLeft + (x0 - vb.minX) * cell,
+      y: padTop + (y0 - vb.minY) * cell,
+      w: (x1 - x0) * cell,
+      h: (y1 - y0) * cell
+    };
+  };
+
+  const inCropRect = (x0, y0, x1, y1) => {
+    return x1 > vb.minX && x0 <= vb.maxX + 1 && y1 > vb.minY && y0 <= vb.maxY + 1;
+  };
+
+  const inCropCell = (cx, cy) => {
+    return cx >= vb.minX && cx <= vb.maxX && cy >= vb.minY && cy <= vb.maxY;
+  };
 
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, sc.width, sc.height);
+  ctx.fillRect(0, 0, cssW, cssH);
 
   ctx.strokeStyle = "rgba(15,23,42,0.14)";
   ctx.lineWidth = 0.9;
-  for (let i = 0; i <= cols; i++) {
-    ctx.beginPath(); ctx.moveTo(padLeft + i*cell, padTop); ctx.lineTo(padLeft + i*cell, padTop + rows*cell); ctx.stroke();
+  for (let i = 0; i <= dispCols; i++) {
+    ctx.beginPath(); ctx.moveTo(padLeft + i * cell, padTop); ctx.lineTo(padLeft + i * cell, padTop + dispRows * cell); ctx.stroke();
   }
-  for (let j = 0; j <= rows; j++) {
-    ctx.beginPath(); ctx.moveTo(padLeft, padTop + j*cell); ctx.lineTo(padLeft + cols*cell, padTop + j*cell); ctx.stroke();
+  for (let j = 0; j <= dispRows; j++) {
+    ctx.beginPath(); ctx.moveTo(padLeft, padTop + j * cell); ctx.lineTo(padLeft + dispCols * cell, padTop + j * cell); ctx.stroke();
   }
   ctx.strokeStyle = "rgba(15,23,42,0.34)";
   ctx.lineWidth = 1;
-  ctx.strokeRect(padLeft, padTop, cols * cell, rows * cell);
+  ctx.strokeRect(padLeft, padTop, dispCols * cell, dispRows * cell);
 
   ctx.font = "bold 9px sans-serif";
   ctx.fillStyle = "#475569";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (let i = 0; i < cols; i++) {
-    ctx.fillText(String(b.minX + i), padLeft + (i + 0.5) * cell, padTop - 10);
+  for (let i = 0; i < dispCols; i++) {
+    const label = sv.rotated ? (vb.minY + i) : (vb.minX + i);
+    ctx.fillText(String(label), padLeft + (i + 0.5) * cell, padTop - 10);
   }
   ctx.textAlign = "right";
-  for (let j = 0; j < rows; j++) {
-    ctx.fillText(String(b.minY + j), padLeft - 6, padTop + (j + 0.5) * cell);
+  for (let j = 0; j < dispRows; j++) {
+    const label = sv.rotated ? (vb.minX + j) : (vb.minY + j);
+    ctx.fillText(String(label), padLeft - 6, padTop + (j + 0.5) * cell);
   }
   ctx.fillStyle = "#0284c7";
   ctx.textAlign = "left";
-  ctx.fillText("X→", padLeft + cols * cell + 3, padTop - 10);
+  ctx.fillText(sv.rotated ? "Y→" : "X→", padLeft + dispCols * cell + 3, padTop - 10);
   ctx.textAlign = "center";
-  ctx.fillText("Y↓", padLeft - 12, padTop + rows * cell + 10);
+  ctx.fillText(sv.rotated ? "X↓" : "Y↓", padLeft - 12, padTop + dispRows * cell + 10);
 
-  const curBricks = activeBricks.filter(x => x.z === z);
+  // Clip layer artwork to grid area so cropped edge wheels/axles never spill onto axis labels
+  const canClip = typeof ctx.save === "function" && typeof ctx.clip === "function" && typeof ctx.restore === "function";
+  if (canClip) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padLeft, padTop, dispCols * cell, dispRows * cell);
+    ctx.clip();
+  }
 
   if (z > 0) {
     const phys2d = getPhysicalMetrics();
@@ -1098,25 +1195,28 @@ function drawSlice2D() {
         ctx.strokeStyle = "rgba(100,116,139,0.32)";
         ctx.lineWidth = 0.7;
         for (const ax of specs.axles) {
-          ctx.fillRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
-          ctx.strokeRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+          if (!inCropRect(ax.x0, ax.y0, ax.x1, ax.y1)) continue;
+          const r = mapRect(ax.x0, ax.y0, ax.x1, ax.y1);
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
         }
         ctx.fillStyle = "rgba(100,116,139,0.20)";
         ctx.strokeStyle = "rgba(100,116,139,0.36)";
         ctx.lineWidth = 0.7;
         for (const wd of specs.wheels) {
-          ctx.fillRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
-          ctx.strokeRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+          if (!inCropRect(wd.x0, wd.y0, wd.x1, wd.y1)) continue;
+          const r = mapRect(wd.x0, wd.y0, wd.x1, wd.y1);
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
         }
       }
 
       // Uniform light fill only on cells NOT covered by z-1 or z
       ctx.fillStyle = "#e8edf3";
       for (const [k, pt] of deepTopByXY.entries()) {
-        if (upperOccXY.has(k)) continue;
-        const rx = padLeft + (pt.x - b.minX) * cell;
-        const ry = padTop + (pt.y - b.minY) * cell;
-        ctx.fillRect(rx + 0.5, ry + 0.5, cell - 1, cell - 1);
+        if (upperOccXY.has(k) || !inCropCell(pt.x, pt.y)) continue;
+        const r = mapRect(pt.x, pt.y, pt.x + 1, pt.y + 1);
+        ctx.fillRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
       }
 
       // Subtle outer silhouette border for the projected deeper footprint
@@ -1125,13 +1225,19 @@ function drawSlice2D() {
       ctx.setLineDash([2, 2]);
       ctx.beginPath();
       for (const [k, pt] of deepTopByXY.entries()) {
-        if (upperOccXY.has(k)) continue;
-        const x0 = padLeft + (pt.x - b.minX) * cell;
-        const y0 = padTop + (pt.y - b.minY) * cell;
-        if (!deepTopByXY.has(`${pt.x},${pt.y - 1}`)) { ctx.moveTo(x0, y0 + 0.5); ctx.lineTo(x0 + cell, y0 + 0.5); }
-        if (!deepTopByXY.has(`${pt.x},${pt.y + 1}`)) { ctx.moveTo(x0, y0 + cell - 0.5); ctx.lineTo(x0 + cell, y0 + cell - 0.5); }
-        if (!deepTopByXY.has(`${pt.x - 1},${pt.y}`)) { ctx.moveTo(x0 + 0.5, y0); ctx.lineTo(x0 + 0.5, y0 + cell); }
-        if (!deepTopByXY.has(`${pt.x + 1},${pt.y}`)) { ctx.moveTo(x0 + cell - 0.5, y0); ctx.lineTo(x0 + cell - 0.5, y0 + cell); }
+        if (upperOccXY.has(k) || !inCropCell(pt.x, pt.y)) continue;
+        const r = mapRect(pt.x, pt.y, pt.x + 1, pt.y + 1);
+        if (sv.rotated) {
+          if (!deepTopByXY.has(`${pt.x},${pt.y - 1}`)) { ctx.moveTo(r.x + 0.5, r.y); ctx.lineTo(r.x + 0.5, r.y + cell); }
+          if (!deepTopByXY.has(`${pt.x},${pt.y + 1}`)) { ctx.moveTo(r.x + cell - 0.5, r.y); ctx.lineTo(r.x + cell - 0.5, r.y + cell); }
+          if (!deepTopByXY.has(`${pt.x - 1},${pt.y}`)) { ctx.moveTo(r.x, r.y + 0.5); ctx.lineTo(r.x + cell, r.y + 0.5); }
+          if (!deepTopByXY.has(`${pt.x + 1},${pt.y}`)) { ctx.moveTo(r.x, r.y + cell - 0.5); ctx.lineTo(r.x + cell, r.y + cell - 0.5); }
+        } else {
+          if (!deepTopByXY.has(`${pt.x},${pt.y - 1}`)) { ctx.moveTo(r.x, r.y + 0.5); ctx.lineTo(r.x + cell, r.y + 0.5); }
+          if (!deepTopByXY.has(`${pt.x},${pt.y + 1}`)) { ctx.moveTo(r.x, r.y + cell - 0.5); ctx.lineTo(r.x + cell, r.y + cell - 0.5); }
+          if (!deepTopByXY.has(`${pt.x - 1},${pt.y}`)) { ctx.moveTo(r.x + 0.5, r.y); ctx.lineTo(r.x + 0.5, r.y + cell); }
+          if (!deepTopByXY.has(`${pt.x + 1},${pt.y}`)) { ctx.moveTo(r.x + cell - 0.5, r.y); ctx.lineTo(r.x + cell - 0.5, r.y + cell); }
+        }
       }
       ctx.stroke();
       ctx.setLineDash([]);
@@ -1146,27 +1252,33 @@ function drawSlice2D() {
         ctx.lineWidth = 0.8;
         ctx.setLineDash([3, 2]);
         for (const ax of specs.axles) {
-          ctx.fillRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
-          ctx.strokeRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+          if (!inCropRect(ax.x0, ax.y0, ax.x1, ax.y1)) continue;
+          const r = mapRect(ax.x0, ax.y0, ax.x1, ax.y1);
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
         }
         for (const wd of specs.wheels) {
-          ctx.fillRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
-          ctx.strokeRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+          if (!inCropRect(wd.x0, wd.y0, wd.x1, wd.y1)) continue;
+          const r = mapRect(wd.x0, wd.y0, wd.x1, wd.y1);
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
         }
         ctx.setLineDash([]);
       }
-      const rx = padLeft + (br.x - b.minX) * cell, ry = padTop + (br.y - b.minY) * cell;
+      if (!inCropRect(br.x, br.y, br.x + br.w, br.y + br.d)) continue;
+      const r = mapRect(br.x, br.y, br.x + br.w, br.y + br.d);
       ctx.fillStyle = "rgba(100,116,139,0.16)";
-      ctx.fillRect(rx + 1, ry + 1, br.w * cell - 2, br.d * cell - 2);
+      ctx.fillRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
       ctx.strokeStyle = "rgba(15,23,42,0.52)";
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 3]);
-      ctx.strokeRect(rx + 1, ry + 1, br.w * cell - 2, br.d * cell - 2);
+      ctx.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
       ctx.setLineDash([]);
     }
   }
+
   curBricks.forEach((br, idx) => {
-    const rx = padLeft + (br.x - b.minX) * cell, ry = padTop + (br.y - b.minY) * cell;
+    const r = mapRect(br.x, br.y, br.x + br.w, br.y + br.d);
     const hex = cam.realColors ? COLORS[br.color].hex : SIZE_COLORS[br.type];
     const isDark = isDarkBrick(hex);
     const isLight = isLightBrick(hex);
@@ -1180,36 +1292,39 @@ function drawSlice2D() {
       ctx.strokeStyle = "#334155";
       ctx.lineWidth = 0.7;
       for (const ax of specs2d.axles) {
-        ctx.fillRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
-        ctx.strokeRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+        const ar = mapRect(ax.x0, ax.y0, ax.x1, ax.y1);
+        ctx.fillRect(ar.x, ar.y, ar.w, ar.h);
+        ctx.strokeRect(ar.x, ar.y, ar.w, ar.h);
       }
       ctx.fillStyle = "#69707a";
       ctx.strokeStyle = "#334155";
       ctx.lineWidth = 0.9;
       for (const wd of specs2d.wheels) {
-        ctx.fillRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
-        ctx.strokeRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+        const wr = mapRect(wd.x0, wd.y0, wd.x1, wd.y1);
+        ctx.fillRect(wr.x, wr.y, wr.w, wr.h);
+        ctx.strokeRect(wr.x, wr.y, wr.w, wr.h);
       }
     }
 
     ctx.fillStyle = isDark ? mixWithWhite(hex, 0.14) : hex;
-    ctx.fillRect(rx + 1.5, ry + 1.5, br.w * cell - 3, br.d * cell - 3);
+    ctx.fillRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3);
     if (isDetached) {
       ctx.strokeStyle = "#dc2626";
       ctx.lineWidth = 2.6;
       ctx.setLineDash([4, 2]);
-      ctx.strokeRect(rx + 1.5, ry + 1.5, br.w * cell - 3, br.d * cell - 3);
+      ctx.strokeRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3);
       ctx.setLineDash([]);
     } else {
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 2.2;
-      ctx.strokeRect(rx + 1.5, ry + 1.5, br.w * cell - 3, br.d * cell - 3);
+      ctx.strokeRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3);
     }
 
     for (let dx = 0; dx < br.w; dx++) {
       for (let dy = 0; dy < br.d; dy++) {
+        const sr = mapRect(br.x + dx, br.y + dy, br.x + dx + 1, br.y + dy + 1);
         ctx.beginPath();
-        ctx.arc(rx + (dx + 0.5) * cell, ry + (dy + 0.5) * cell, cell * 0.21, 0, Math.PI * 2);
+        ctx.arc(sr.x + cell * 0.5, sr.y + cell * 0.5, cell * 0.21, 0, Math.PI * 2);
         if (useDarkDot) {
           ctx.fillStyle = isLight ? "rgba(15,23,42,0.20)" : "rgba(15,23,42,0.16)";
           ctx.fill();
@@ -1226,14 +1341,40 @@ function drawSlice2D() {
       }
     }
 
-    const brR = Math.max(7, Math.min(9.5, cell * 0.34));
-    const cx = rx + (br.w * cell) / 2;
-    const cy = ry + (br.d * cell) / 2;
+    const brR = Math.max(7.5, Math.min(10.5, cell * 0.34));
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
     ctx.fillStyle = isDetached ? "#dc2626" : "#0f172a";
     ctx.beginPath(); ctx.arc(cx, cy, brR, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `bold ${brR >= 9.5 ? 11 : 10}px sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(String(idx + 1), cx, cy);
   });
+
+  if (canClip) ctx.restore();
+
+  // Auto-center scroll container onto curBricks when changing layer/mode in normal view
+  const layerKey = `${typeof activeLevelIdx !== "undefined" ? activeLevelIdx : 0}:${typeof activeVariant !== "undefined" ? activeVariant : "A"}:${z}:${sv.crop ? 1 : 0}:${sv.rotated ? 1 : 0}:${sv.fullscreen ? 1 : 0}`;
+  if (layerKey !== sv.lastLayerKey) {
+    sv.lastLayerKey = layerKey;
+    if (!sv.fullscreen && scrollEl && curBricks.length > 0 && scrollEl.clientWidth > 0) {
+      if (cssW > scrollEl.clientWidth || cssH > scrollEl.clientHeight) {
+        let sumX = 0, sumY = 0;
+        for (const br of curBricks) {
+          const r = mapRect(br.x, br.y, br.x + br.w, br.y + br.d);
+          sumX += r.x + r.w / 2;
+          sumY += r.y + r.h / 2;
+        }
+        const avgX = sumX / curBricks.length;
+        const avgY = sumY / curBricks.length;
+        scrollEl.scrollLeft = Math.max(0, Math.round(avgX - scrollEl.clientWidth / 2));
+        scrollEl.scrollTop = Math.max(0, Math.round(avgY - scrollEl.clientHeight / 2));
+      } else {
+        scrollEl.scrollLeft = 0;
+        scrollEl.scrollTop = 0;
+      }
+    }
+  }
 }

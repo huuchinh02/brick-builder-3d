@@ -107,6 +107,17 @@ const UI_I18N = {
     legDash: "Tầng dưới liền kề (z - 1)",
     legDeep: "Các tầng sâu hơn (< z - 1)",
     legErr: "Rời khỏi thân",
+    sliceCropOn: "Phóng tầng này",
+    sliceCropOff: "Cả mô hình",
+    sliceRotate: "↻ Xoay 90°",
+    sliceFit: "Vừa khung",
+    sliceZoomInAria: "Phóng to mặt cắt 2D",
+    sliceZoomOutAria: "Thu nhỏ mặt cắt 2D",
+    sliceMaxEnterAria: "Mở toàn màn hình mặt cắt 2D",
+    sliceMaxExitAria: "Đóng toàn màn hình mặt cắt 2D",
+    sliceMaxEnterTitle: "Mở toàn màn hình 2D",
+    sliceMaxExitTitle: "Thu nhỏ mặt cắt 2D (Esc)",
+    sliceFsLabel: "Tầng {cur} / {layers}",
     colorModeWarn: "Đang bật chế độ Mã cỡ gạch: màu trên hình 3D/2D chỉ phân biệt cỡ gạch. Hãy nhặt gạch theo đúng TÊN MÀU THẬT ghi ở từng dòng bên dưới.",
     badgeDetached: "rời khỏi thân",
     badgeBridge: "khóa {n} viên dưới",
@@ -232,6 +243,17 @@ const UI_I18N = {
     legDash: "Layer below (z - 1)",
     legDeep: "Deeper layers (< z - 1)",
     legErr: "Detached",
+    sliceCropOn: "Focus layer",
+    sliceCropOff: "Full model",
+    sliceRotate: "↻ Rotate 90°",
+    sliceFit: "Fit",
+    sliceZoomInAria: "Zoom in 2D slice",
+    sliceZoomOutAria: "Zoom out 2D slice",
+    sliceMaxEnterAria: "Open fullscreen 2D slice",
+    sliceMaxExitAria: "Close fullscreen 2D slice",
+    sliceMaxEnterTitle: "Open fullscreen 2D",
+    sliceMaxExitTitle: "Exit fullscreen 2D (Esc)",
+    sliceFsLabel: "Layer {cur} / {layers}",
     colorModeWarn: "Size-code mode is on: 3D/2D colors only distinguish brick sizes. Pick real bricks by the TRUE COLOR NAME on each row below.",
     badgeDetached: "detached",
     badgeBridge: "locks {n} below",
@@ -405,6 +427,13 @@ function applyStaticTranslations() {
   setText("legDashText", "legDash");
   setText("legDeepText", "legDeep");
   setText("legErrText", "legErr");
+  setText("btnSliceRotate", "sliceRotate");
+  setText("btnSliceZoomFit", "sliceFit");
+  setAttr("btnSliceZoomIn", "aria-label", "sliceZoomInAria");
+  setAttr("btnSliceZoomOut", "aria-label", "sliceZoomOutAria");
+  setText("btnFsPrevStep", "btnPrevStep");
+  setText("btnFsNextStep", "btnNextStep");
+  if (typeof syncSliceToolbarUI === "function") syncSliceToolbarUI();
 
   setText("invCardTitle", "invTitle");
   setText("btnResetInv", "btnResetInv");

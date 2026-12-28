@@ -158,7 +158,7 @@ window.BRICK_CATALOG_DATA = {
     "chassis-2x6": 2,
     "wheel": 8
   },
-  "buildHash": "cab1f3f"
+  "buildHash": "9989047"
 };
 const COLORS = window.BRICK_CATALOG_DATA.colors;
 const SIZE_COLORS = window.BRICK_CATALOG_DATA.sizeColors;

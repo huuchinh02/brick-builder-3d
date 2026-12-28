@@ -312,14 +312,82 @@ margin-top: 8px; padding: 6px 9px; border-radius: 8px; font-size: 11.5px;
 background: #fef3c7; border: 1px solid rgba(217,119,6,.35); color: #92400e;
 }
 .slice-wrap {
-display: flex; flex-direction: column; align-items: center; gap: 6px;
-overflow-x: auto;
-background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; padding: 10px; margin-top: 10px;
+display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; padding: 8px; margin-top: 10px;
 }
-#sliceCanvas { max-width: 100%; height: auto; display: block; border-radius: 6px; }
+.slice-toolbar {
+display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+width: 100%;
+}
+.slice-tool-group {
+display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+}
+.slice-zoom-group { display: none; }
+.slice-tool-btn {
+min-height: 36px; padding: 6px 10px; border-radius: 9px;
+border: 1px solid #cbd5e1; background: #ffffff; color: var(--text);
+font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+display: inline-flex; align-items: center; justify-content: center;
+box-shadow: 0 1px 2px rgba(15,23,42,.05);
+}
+.slice-tool-btn.on {
+background: #e0f2fe; border-color: var(--accent); color: #0369a1;
+}
+.slice-tool-btn.icon {
+min-width: 36px; padding: 6px 8px; font-size: 16px; line-height: 1;
+}
+.slice-tool-btn.max-btn {
+min-width: 36px; padding: 6px 10px; font-size: 15px; line-height: 1; margin-left: auto;
+}
+.slice-tool-btn.max-btn.on {
+background: #0f172a; border-color: #0f172a; color: #ffffff;
+}
+.slice-tool-btn:disabled {
+opacity: 0.4; cursor: not-allowed;
+}
+.slice-scroll {
+width: 100%; max-height: 360px; overflow: auto; -webkit-overflow-scrolling: touch;
+background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;
+display: flex; align-items: flex-start; justify-content: flex-start;
+}
+.slice-stage {
+margin: auto; display: inline-flex; align-items: center; justify-content: center;
+transform-origin: center center; will-change: transform;
+}
+#sliceCanvas { max-width: none; height: auto; display: block; border-radius: 6px; }
 .slice-legend {
-display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+display: flex; gap: 10px 12px; flex-wrap: wrap; justify-content: center;
 font-size: 11px; color: var(--muted);
+}
+.slice-fs-nav { display: none; }
+.slice-wrap.fullscreen {
+position: fixed; inset: 0; z-index: 9998;
+width: 100vw; height: 100vh; height: 100dvh;
+margin: 0; border: 0; border-radius: 0;
+padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+background: #f8fafc; gap: 8px;
+}
+.slice-wrap.fullscreen .slice-zoom-group { display: inline-flex; }
+.slice-wrap.fullscreen .slice-scroll {
+flex: 1 1 auto; max-height: none; min-height: 0;
+overflow: hidden; touch-action: none;
+display: flex; align-items: center; justify-content: center;
+user-select: none; -webkit-user-select: none;
+}
+.slice-wrap.fullscreen #sliceCanvas { cursor: grab; touch-action: none; }
+.slice-wrap.fullscreen #sliceCanvas:active { cursor: grabbing; }
+.slice-wrap.fullscreen .slice-fs-nav {
+display: flex; align-items: center; justify-content: space-between; gap: 10px;
+padding-top: 2px; flex-shrink: 0;
+}
+.slice-wrap.fullscreen .slice-fs-nav .step-btn {
+min-height: 42px; min-width: 96px; font-size: 13.5px;
+display: inline-flex; align-items: center; justify-content: center;
+background: #ffffff;
+}
+.slice-fs-label {
+font-size: 13.5px; font-weight: 800; color: var(--text);
+text-align: center; flex: 1; white-space: nowrap;
 }
 .slice-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .leg-solid { width: 14px; height: 10px; border: 2px solid #0f172a; border-radius: 2px; background: #e2e8f0; display: inline-block; }
@@ -554,13 +622,34 @@ background: rgba(245,158,11,.08); border: 1px solid rgba(217,119,6,.3); border-r
         <input type="range" id="stepSlider" class="step-slider" min="1" max="7" value="1">
         <button class="step-btn" id="btnNextStep">Sau →</button>
       </div>
-      <div class="slice-wrap">
-        <canvas id="sliceCanvas" width="322" height="180"></canvas>
+      <div class="slice-wrap" id="sliceWrap">
+        <div class="slice-toolbar">
+          <div class="slice-tool-group">
+            <button type="button" class="slice-tool-btn" id="btnSliceCrop" aria-pressed="false">Phóng tầng này</button>
+            <button type="button" class="slice-tool-btn" id="btnSliceRotate" aria-pressed="false">↻ Xoay 90°</button>
+          </div>
+          <div class="slice-tool-group slice-zoom-group" id="sliceZoomGroup">
+            <button type="button" class="slice-tool-btn icon" id="btnSliceZoomOut" aria-label="Thu nhỏ 2D">−</button>
+            <button type="button" class="slice-tool-btn zoom-fit" id="btnSliceZoomFit" aria-label="Vừa khung">Vừa khung</button>
+            <button type="button" class="slice-tool-btn icon" id="btnSliceZoomIn" aria-label="Phóng to 2D">＋</button>
+          </div>
+          <button type="button" class="slice-tool-btn max-btn" id="btnMax2d" aria-label="Phóng to mặt cắt 2D" title="Mở toàn màn hình 2D">⤢</button>
+        </div>
+        <div class="slice-scroll" id="sliceScroll">
+          <div class="slice-stage" id="sliceStage">
+            <canvas id="sliceCanvas" width="322" height="180"></canvas>
+          </div>
+        </div>
         <div class="slice-legend">
           <span><i class="leg-solid"></i> <span id="legSolidText">Tầng hiện tại</span></span>
           <span><i class="leg-dash"></i> <span id="legDashText">Tầng dưới liền kề (z - 1)</span></span>
           <span><i class="leg-deep"></i> <span id="legDeepText">Các tầng sâu hơn (&lt; z - 1)</span></span>
           <span><i class="leg-err"></i> <span id="legErrText">Rời khỏi thân</span></span>
+        </div>
+        <div class="slice-fs-nav" id="sliceFsNav">
+          <button type="button" class="step-btn" id="btnFsPrevStep">← Trước</button>
+          <span class="slice-fs-label" id="sliceFsLabel">Tầng 1 / 1</span>
+          <button type="button" class="step-btn" id="btnFsNextStep">Sau →</button>
         </div>
       </div>
       <div id="stepParts" class="step-parts">
@@ -842,7 +931,7 @@ window.BRICK_CATALOG_DATA = {
     "chassis-2x6": 2,
     "wheel": 8
   },
-  "buildHash": "cab1f3f"
+  "buildHash": "9989047"
 };
 const COLORS = window.BRICK_CATALOG_DATA.colors;
 const SIZE_COLORS = window.BRICK_CATALOG_DATA.sizeColors;
@@ -1087,6 +1176,17 @@ const UI_I18N = {
     legDash: "Tầng dưới liền kề (z - 1)",
     legDeep: "Các tầng sâu hơn (< z - 1)",
     legErr: "Rời khỏi thân",
+    sliceCropOn: "Phóng tầng này",
+    sliceCropOff: "Cả mô hình",
+    sliceRotate: "↻ Xoay 90°",
+    sliceFit: "Vừa khung",
+    sliceZoomInAria: "Phóng to mặt cắt 2D",
+    sliceZoomOutAria: "Thu nhỏ mặt cắt 2D",
+    sliceMaxEnterAria: "Mở toàn màn hình mặt cắt 2D",
+    sliceMaxExitAria: "Đóng toàn màn hình mặt cắt 2D",
+    sliceMaxEnterTitle: "Mở toàn màn hình 2D",
+    sliceMaxExitTitle: "Thu nhỏ mặt cắt 2D (Esc)",
+    sliceFsLabel: "Tầng {cur} / {layers}",
     colorModeWarn: "Đang bật chế độ Mã cỡ gạch: màu trên hình 3D/2D chỉ phân biệt cỡ gạch. Hãy nhặt gạch theo đúng TÊN MÀU THẬT ghi ở từng dòng bên dưới.",
     badgeDetached: "rời khỏi thân",
     badgeBridge: "khóa {n} viên dưới",
@@ -1212,6 +1312,17 @@ const UI_I18N = {
     legDash: "Layer below (z - 1)",
     legDeep: "Deeper layers (< z - 1)",
     legErr: "Detached",
+    sliceCropOn: "Focus layer",
+    sliceCropOff: "Full model",
+    sliceRotate: "↻ Rotate 90°",
+    sliceFit: "Fit",
+    sliceZoomInAria: "Zoom in 2D slice",
+    sliceZoomOutAria: "Zoom out 2D slice",
+    sliceMaxEnterAria: "Open fullscreen 2D slice",
+    sliceMaxExitAria: "Close fullscreen 2D slice",
+    sliceMaxEnterTitle: "Open fullscreen 2D",
+    sliceMaxExitTitle: "Exit fullscreen 2D (Esc)",
+    sliceFsLabel: "Layer {cur} / {layers}",
     colorModeWarn: "Size-code mode is on: 3D/2D colors only distinguish brick sizes. Pick real bricks by the TRUE COLOR NAME on each row below.",
     badgeDetached: "detached",
     badgeBridge: "locks {n} below",
@@ -1368,6 +1479,13 @@ function applyStaticTranslations() {
   setText("legDashText", "legDash");
   setText("legDeepText", "legDeep");
   setText("legErrText", "legErr");
+  setText("btnSliceRotate", "sliceRotate");
+  setText("btnSliceZoomFit", "sliceFit");
+  setAttr("btnSliceZoomIn", "aria-label", "sliceZoomInAria");
+  setAttr("btnSliceZoomOut", "aria-label", "sliceZoomOutAria");
+  setText("btnFsPrevStep", "btnPrevStep");
+  setText("btnFsNextStep", "btnNextStep");
+  if (typeof syncSliceToolbarUI === "function") syncSliceToolbarUI();
   setText("invCardTitle", "invTitle");
   setText("btnResetInv", "btnResetInv");
   setText("jsonCardTitle", "jsonCardTitle");
@@ -4324,47 +4442,133 @@ function miniBrickSvg(type, colorKey, wheelsOpt) {
 }
 function drawSlice2D() {
   const sc = document.getElementById("sliceCanvas");
+  if (!sc) return;
   const ctx = sc.getContext("2d");
   if (!packedResult) return;
+  const sv = (typeof sliceView !== "undefined" && sliceView)
+    ? sliceView
+    : { fullscreen: false, crop: false, rotated: false, zoom: 1.0, panX: 0, panY: 0, lastLayerKey: "" };
   const activeBricks = getActiveBricks();
   const detachedIds = packedResult.detachedIds || new Set();
   const z = Math.min(packedResult.layers - 1, Math.max(0, activeStep - 1));
-  const b = packedResult.bounds;
-  const cols = b.maxX - b.minX + 1, rows = b.maxY - b.minY + 1;
-  const padLeft = 28, padTop = 26, padRight = 22, padBottom = 18;
-  const cell = Math.max(14, Math.min(34, Math.floor(276 / Math.max(cols, 4)), Math.floor(190 / Math.max(rows, 3))));
-  sc.width = cols * cell + padLeft + padRight;
-  sc.height = rows * cell + padTop + padBottom;
+  const curBricks = activeBricks.filter(x => x.z === z);
+  const fullB = packedResult.bounds;
+  let vb = fullB;
+  if (sv.crop && curBricks.length > 0) {
+    let cMinX = Infinity, cMaxX = -Infinity, cMinY = Infinity, cMaxY = -Infinity;
+    for (const br of curBricks) {
+      if (br.x < cMinX) cMinX = br.x;
+      if (br.x + br.w - 1 > cMaxX) cMaxX = br.x + br.w - 1;
+      if (br.y < cMinY) cMinY = br.y;
+      if (br.y + br.d - 1 > cMaxY) cMaxY = br.y + br.d - 1;
+    }
+    vb = {
+      minX: Math.max(fullB.minX, cMinX - 2),
+      maxX: Math.min(fullB.maxX, cMaxX + 2),
+      minY: Math.max(fullB.minY, cMinY - 2),
+      maxY: Math.min(fullB.maxY, cMaxY + 2)
+    };
+  }
+  const mCols = vb.maxX - vb.minX + 1;
+  const mRows = vb.maxY - vb.minY + 1;
+  const dispCols = sv.rotated ? mRows : mCols;
+  const dispRows = sv.rotated ? mCols : mRows;
+  const padLeft = 28, padTop = 26, padRight = 24, padBottom = 20;
+  const scrollEl = document.getElementById("sliceScroll");
+  const wrapEl = document.getElementById("sliceWrap");
+  const winW = (typeof window !== "undefined" && window.innerWidth) || 390;
+  const winH = (typeof window !== "undefined" && window.innerHeight) || 720;
+  const isMobile = winW <= 640;
+  let availW, availH;
+  if (sv.fullscreen) {
+    availW = Math.max(240, (scrollEl && scrollEl.clientWidth > 0 ? scrollEl.clientWidth : winW - 20) - 8);
+    availH = Math.max(220, (scrollEl && scrollEl.clientHeight > 0 ? scrollEl.clientHeight : winH - 160) - 8);
+  } else {
+    const rawW = (scrollEl && scrollEl.clientWidth > 0)
+      ? scrollEl.clientWidth
+      : ((wrapEl && wrapEl.clientWidth > 0) ? wrapEl.clientWidth - 18 : winW - 44);
+    availW = Math.max(240, rawW - 4);
+    availH = Math.max(220, Math.min(340, winH * 0.44));
+  }
+  const minCell = sv.fullscreen ? (isMobile ? 16 : 14) : (isMobile ? 22 : 16);
+  const maxCell = sv.fullscreen ? 52 : 40;
+  const fitW = Math.floor((availW - padLeft - padRight) / Math.max(dispCols, 4));
+  const fitH = Math.floor((availH - padTop - padBottom) / Math.max(dispRows, 3));
+  const cell = sv.fullscreen
+    ? Math.max(minCell, Math.min(maxCell, fitW, fitH))
+    : Math.max(minCell, Math.min(maxCell, Math.min(fitW, Math.max(fitH, minCell))));
+  const cssW = dispCols * cell + padLeft + padRight;
+  const cssH = dispRows * cell + padTop + padBottom;
+  const dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, 2.5);
+  sc.width = Math.max(1, Math.round(cssW * dpr));
+  sc.height = Math.max(1, Math.round(cssH * dpr));
+  if (sc.style) {
+    sc.style.width = `${cssW}px`;
+    sc.style.height = `${cssH}px`;
+  }
+  if (typeof ctx.setTransform === "function") {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const mapRect = (x0, y0, x1, y1) => {
+    if (sv.rotated) {
+      return {
+        x: padLeft + (y0 - vb.minY) * cell,
+        y: padTop + (x0 - vb.minX) * cell,
+        w: (y1 - y0) * cell,
+        h: (x1 - x0) * cell
+      };
+    }
+    return {
+      x: padLeft + (x0 - vb.minX) * cell,
+      y: padTop + (y0 - vb.minY) * cell,
+      w: (x1 - x0) * cell,
+      h: (y1 - y0) * cell
+    };
+  };
+  const inCropRect = (x0, y0, x1, y1) => {
+    return x1 > vb.minX && x0 <= vb.maxX + 1 && y1 > vb.minY && y0 <= vb.maxY + 1;
+  };
+  const inCropCell = (cx, cy) => {
+    return cx >= vb.minX && cx <= vb.maxX && cy >= vb.minY && cy <= vb.maxY;
+  };
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, sc.width, sc.height);
+  ctx.fillRect(0, 0, cssW, cssH);
   ctx.strokeStyle = "rgba(15,23,42,0.14)";
   ctx.lineWidth = 0.9;
-  for (let i = 0; i <= cols; i++) {
-    ctx.beginPath(); ctx.moveTo(padLeft + i*cell, padTop); ctx.lineTo(padLeft + i*cell, padTop + rows*cell); ctx.stroke();
+  for (let i = 0; i <= dispCols; i++) {
+    ctx.beginPath(); ctx.moveTo(padLeft + i * cell, padTop); ctx.lineTo(padLeft + i * cell, padTop + dispRows * cell); ctx.stroke();
   }
-  for (let j = 0; j <= rows; j++) {
-    ctx.beginPath(); ctx.moveTo(padLeft, padTop + j*cell); ctx.lineTo(padLeft + cols*cell, padTop + j*cell); ctx.stroke();
+  for (let j = 0; j <= dispRows; j++) {
+    ctx.beginPath(); ctx.moveTo(padLeft, padTop + j * cell); ctx.lineTo(padLeft + dispCols * cell, padTop + j * cell); ctx.stroke();
   }
   ctx.strokeStyle = "rgba(15,23,42,0.34)";
   ctx.lineWidth = 1;
-  ctx.strokeRect(padLeft, padTop, cols * cell, rows * cell);
+  ctx.strokeRect(padLeft, padTop, dispCols * cell, dispRows * cell);
   ctx.font = "bold 9px sans-serif";
   ctx.fillStyle = "#475569";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (let i = 0; i < cols; i++) {
-    ctx.fillText(String(b.minX + i), padLeft + (i + 0.5) * cell, padTop - 10);
+  for (let i = 0; i < dispCols; i++) {
+    const label = sv.rotated ? (vb.minY + i) : (vb.minX + i);
+    ctx.fillText(String(label), padLeft + (i + 0.5) * cell, padTop - 10);
   }
   ctx.textAlign = "right";
-  for (let j = 0; j < rows; j++) {
-    ctx.fillText(String(b.minY + j), padLeft - 6, padTop + (j + 0.5) * cell);
+  for (let j = 0; j < dispRows; j++) {
+    const label = sv.rotated ? (vb.minX + j) : (vb.minY + j);
+    ctx.fillText(String(label), padLeft - 6, padTop + (j + 0.5) * cell);
   }
   ctx.fillStyle = "#0284c7";
   ctx.textAlign = "left";
-  ctx.fillText("X→", padLeft + cols * cell + 3, padTop - 10);
+  ctx.fillText(sv.rotated ? "Y→" : "X→", padLeft + dispCols * cell + 3, padTop - 10);
   ctx.textAlign = "center";
-  ctx.fillText("Y↓", padLeft - 12, padTop + rows * cell + 10);
-  const curBricks = activeBricks.filter(x => x.z === z);
+  ctx.fillText(sv.rotated ? "X↓" : "Y↓", padLeft - 12, padTop + dispRows * cell + 10);
+  const canClip = typeof ctx.save === "function" && typeof ctx.clip === "function" && typeof ctx.restore === "function";
+  if (canClip) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padLeft, padTop, dispCols * cell, dispRows * cell);
+    ctx.clip();
+  }
   if (z > 0) {
     const phys2d = getPhysicalMetrics();
     const adjBricks = activeBricks.filter(x => x.z === z - 1);
@@ -4404,36 +4608,45 @@ function drawSlice2D() {
         ctx.strokeStyle = "rgba(100,116,139,0.32)";
         ctx.lineWidth = 0.7;
         for (const ax of specs.axles) {
-          ctx.fillRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
-          ctx.strokeRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+          if (!inCropRect(ax.x0, ax.y0, ax.x1, ax.y1)) continue;
+          const r = mapRect(ax.x0, ax.y0, ax.x1, ax.y1);
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
         }
         ctx.fillStyle = "rgba(100,116,139,0.20)";
         ctx.strokeStyle = "rgba(100,116,139,0.36)";
         ctx.lineWidth = 0.7;
         for (const wd of specs.wheels) {
-          ctx.fillRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
-          ctx.strokeRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+          if (!inCropRect(wd.x0, wd.y0, wd.x1, wd.y1)) continue;
+          const r = mapRect(wd.x0, wd.y0, wd.x1, wd.y1);
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
         }
       }
       ctx.fillStyle = "#e8edf3";
       for (const [k, pt] of deepTopByXY.entries()) {
-        if (upperOccXY.has(k)) continue;
-        const rx = padLeft + (pt.x - b.minX) * cell;
-        const ry = padTop + (pt.y - b.minY) * cell;
-        ctx.fillRect(rx + 0.5, ry + 0.5, cell - 1, cell - 1);
+        if (upperOccXY.has(k) || !inCropCell(pt.x, pt.y)) continue;
+        const r = mapRect(pt.x, pt.y, pt.x + 1, pt.y + 1);
+        ctx.fillRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
       }
       ctx.strokeStyle = "rgba(100,116,139,0.28)";
       ctx.lineWidth = 0.8;
       ctx.setLineDash([2, 2]);
       ctx.beginPath();
       for (const [k, pt] of deepTopByXY.entries()) {
-        if (upperOccXY.has(k)) continue;
-        const x0 = padLeft + (pt.x - b.minX) * cell;
-        const y0 = padTop + (pt.y - b.minY) * cell;
-        if (!deepTopByXY.has(`${pt.x},${pt.y - 1}`)) { ctx.moveTo(x0, y0 + 0.5); ctx.lineTo(x0 + cell, y0 + 0.5); }
-        if (!deepTopByXY.has(`${pt.x},${pt.y + 1}`)) { ctx.moveTo(x0, y0 + cell - 0.5); ctx.lineTo(x0 + cell, y0 + cell - 0.5); }
-        if (!deepTopByXY.has(`${pt.x - 1},${pt.y}`)) { ctx.moveTo(x0 + 0.5, y0); ctx.lineTo(x0 + 0.5, y0 + cell); }
-        if (!deepTopByXY.has(`${pt.x + 1},${pt.y}`)) { ctx.moveTo(x0 + cell - 0.5, y0); ctx.lineTo(x0 + cell - 0.5, y0 + cell); }
+        if (upperOccXY.has(k) || !inCropCell(pt.x, pt.y)) continue;
+        const r = mapRect(pt.x, pt.y, pt.x + 1, pt.y + 1);
+        if (sv.rotated) {
+          if (!deepTopByXY.has(`${pt.x},${pt.y - 1}`)) { ctx.moveTo(r.x + 0.5, r.y); ctx.lineTo(r.x + 0.5, r.y + cell); }
+          if (!deepTopByXY.has(`${pt.x},${pt.y + 1}`)) { ctx.moveTo(r.x + cell - 0.5, r.y); ctx.lineTo(r.x + cell - 0.5, r.y + cell); }
+          if (!deepTopByXY.has(`${pt.x - 1},${pt.y}`)) { ctx.moveTo(r.x, r.y + 0.5); ctx.lineTo(r.x + cell, r.y + 0.5); }
+          if (!deepTopByXY.has(`${pt.x + 1},${pt.y}`)) { ctx.moveTo(r.x, r.y + cell - 0.5); ctx.lineTo(r.x + cell, r.y + cell - 0.5); }
+        } else {
+          if (!deepTopByXY.has(`${pt.x},${pt.y - 1}`)) { ctx.moveTo(r.x, r.y + 0.5); ctx.lineTo(r.x + cell, r.y + 0.5); }
+          if (!deepTopByXY.has(`${pt.x},${pt.y + 1}`)) { ctx.moveTo(r.x, r.y + cell - 0.5); ctx.lineTo(r.x + cell, r.y + cell - 0.5); }
+          if (!deepTopByXY.has(`${pt.x - 1},${pt.y}`)) { ctx.moveTo(r.x + 0.5, r.y); ctx.lineTo(r.x + 0.5, r.y + cell); }
+          if (!deepTopByXY.has(`${pt.x + 1},${pt.y}`)) { ctx.moveTo(r.x + cell - 0.5, r.y); ctx.lineTo(r.x + cell - 0.5, r.y + cell); }
+        }
       }
       ctx.stroke();
       ctx.setLineDash([]);
@@ -4446,27 +4659,32 @@ function drawSlice2D() {
         ctx.lineWidth = 0.8;
         ctx.setLineDash([3, 2]);
         for (const ax of specs.axles) {
-          ctx.fillRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
-          ctx.strokeRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+          if (!inCropRect(ax.x0, ax.y0, ax.x1, ax.y1)) continue;
+          const r = mapRect(ax.x0, ax.y0, ax.x1, ax.y1);
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
         }
         for (const wd of specs.wheels) {
-          ctx.fillRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
-          ctx.strokeRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+          if (!inCropRect(wd.x0, wd.y0, wd.x1, wd.y1)) continue;
+          const r = mapRect(wd.x0, wd.y0, wd.x1, wd.y1);
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
         }
         ctx.setLineDash([]);
       }
-      const rx = padLeft + (br.x - b.minX) * cell, ry = padTop + (br.y - b.minY) * cell;
+      if (!inCropRect(br.x, br.y, br.x + br.w, br.y + br.d)) continue;
+      const r = mapRect(br.x, br.y, br.x + br.w, br.y + br.d);
       ctx.fillStyle = "rgba(100,116,139,0.16)";
-      ctx.fillRect(rx + 1, ry + 1, br.w * cell - 2, br.d * cell - 2);
+      ctx.fillRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
       ctx.strokeStyle = "rgba(15,23,42,0.52)";
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 3]);
-      ctx.strokeRect(rx + 1, ry + 1, br.w * cell - 2, br.d * cell - 2);
+      ctx.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
       ctx.setLineDash([]);
     }
   }
   curBricks.forEach((br, idx) => {
-    const rx = padLeft + (br.x - b.minX) * cell, ry = padTop + (br.y - b.minY) * cell;
+    const r = mapRect(br.x, br.y, br.x + br.w, br.y + br.d);
     const hex = cam.realColors ? COLORS[br.color].hex : SIZE_COLORS[br.type];
     const isDark = isDarkBrick(hex);
     const isLight = isLightBrick(hex);
@@ -4479,34 +4697,37 @@ function drawSlice2D() {
       ctx.strokeStyle = "#334155";
       ctx.lineWidth = 0.7;
       for (const ax of specs2d.axles) {
-        ctx.fillRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
-        ctx.strokeRect(padLeft + (ax.x0 - b.minX) * cell, padTop + (ax.y0 - b.minY) * cell, (ax.x1 - ax.x0) * cell, (ax.y1 - ax.y0) * cell);
+        const ar = mapRect(ax.x0, ax.y0, ax.x1, ax.y1);
+        ctx.fillRect(ar.x, ar.y, ar.w, ar.h);
+        ctx.strokeRect(ar.x, ar.y, ar.w, ar.h);
       }
       ctx.fillStyle = "#69707a";
       ctx.strokeStyle = "#334155";
       ctx.lineWidth = 0.9;
       for (const wd of specs2d.wheels) {
-        ctx.fillRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
-        ctx.strokeRect(padLeft + (wd.x0 - b.minX) * cell, padTop + (wd.y0 - b.minY) * cell, (wd.x1 - wd.x0) * cell, (wd.y1 - wd.y0) * cell);
+        const wr = mapRect(wd.x0, wd.y0, wd.x1, wd.y1);
+        ctx.fillRect(wr.x, wr.y, wr.w, wr.h);
+        ctx.strokeRect(wr.x, wr.y, wr.w, wr.h);
       }
     }
     ctx.fillStyle = isDark ? mixWithWhite(hex, 0.14) : hex;
-    ctx.fillRect(rx + 1.5, ry + 1.5, br.w * cell - 3, br.d * cell - 3);
+    ctx.fillRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3);
     if (isDetached) {
       ctx.strokeStyle = "#dc2626";
       ctx.lineWidth = 2.6;
       ctx.setLineDash([4, 2]);
-      ctx.strokeRect(rx + 1.5, ry + 1.5, br.w * cell - 3, br.d * cell - 3);
+      ctx.strokeRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3);
       ctx.setLineDash([]);
     } else {
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 2.2;
-      ctx.strokeRect(rx + 1.5, ry + 1.5, br.w * cell - 3, br.d * cell - 3);
+      ctx.strokeRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3);
     }
     for (let dx = 0; dx < br.w; dx++) {
       for (let dy = 0; dy < br.d; dy++) {
+        const sr = mapRect(br.x + dx, br.y + dy, br.x + dx + 1, br.y + dy + 1);
         ctx.beginPath();
-        ctx.arc(rx + (dx + 0.5) * cell, ry + (dy + 0.5) * cell, cell * 0.21, 0, Math.PI * 2);
+        ctx.arc(sr.x + cell * 0.5, sr.y + cell * 0.5, cell * 0.21, 0, Math.PI * 2);
         if (useDarkDot) {
           ctx.fillStyle = isLight ? "rgba(15,23,42,0.20)" : "rgba(15,23,42,0.16)";
           ctx.fill();
@@ -4522,16 +4743,39 @@ function drawSlice2D() {
         }
       }
     }
-    const brR = Math.max(7, Math.min(9.5, cell * 0.34));
-    const cx = rx + (br.w * cell) / 2;
-    const cy = ry + (br.d * cell) / 2;
+    const brR = Math.max(7.5, Math.min(10.5, cell * 0.34));
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
     ctx.fillStyle = isDetached ? "#dc2626" : "#0f172a";
     ctx.beginPath(); ctx.arc(cx, cy, brR, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `bold ${brR >= 9.5 ? 11 : 10}px sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(String(idx + 1), cx, cy);
   });
+  if (canClip) ctx.restore();
+  const layerKey = `${typeof activeLevelIdx !== "undefined" ? activeLevelIdx : 0}:${typeof activeVariant !== "undefined" ? activeVariant : "A"}:${z}:${sv.crop ? 1 : 0}:${sv.rotated ? 1 : 0}:${sv.fullscreen ? 1 : 0}`;
+  if (layerKey !== sv.lastLayerKey) {
+    sv.lastLayerKey = layerKey;
+    if (!sv.fullscreen && scrollEl && curBricks.length > 0 && scrollEl.clientWidth > 0) {
+      if (cssW > scrollEl.clientWidth || cssH > scrollEl.clientHeight) {
+        let sumX = 0, sumY = 0;
+        for (const br of curBricks) {
+          const r = mapRect(br.x, br.y, br.x + br.w, br.y + br.d);
+          sumX += r.x + r.w / 2;
+          sumY += r.y + r.h / 2;
+        }
+        const avgX = sumX / curBricks.length;
+        const avgY = sumY / curBricks.length;
+        scrollEl.scrollLeft = Math.max(0, Math.round(avgX - scrollEl.clientWidth / 2));
+        scrollEl.scrollTop = Math.max(0, Math.round(avgY - scrollEl.clientHeight / 2));
+      } else {
+        scrollEl.scrollLeft = 0;
+        scrollEl.scrollTop = 0;
+      }
+    }
+  }
 }
 
 let payload = JSON.parse(JSON.stringify(DEFAULT_MODEL_PAYLOAD));
@@ -4559,6 +4803,108 @@ const cam = {
   yaw: 0.72, pitch: 0.56, zoom: 1.0,
   vx: 0, vy: 0, autoSpin: false, explode: false, realColors: true
 };
+const SLICE_MIN_ZOOM = 0.5;
+const SLICE_MAX_ZOOM = 4.0;
+const sliceView = {
+  fullscreen: false,
+  crop: false,
+  rotated: false,
+  zoom: 1.0,
+  panX: 0,
+  panY: 0,
+  lastLayerKey: ""
+};
+function applySliceTransform() {
+  const stage = document.getElementById("sliceStage");
+  if (!stage) return;
+  if (sliceView.fullscreen) {
+    stage.style.transform = `translate(${sliceView.panX.toFixed(1)}px, ${sliceView.panY.toFixed(1)}px) scale(${sliceView.zoom.toFixed(3)})`;
+  } else {
+    stage.style.transform = "";
+  }
+}
+function resetSlicePanZoom() {
+  sliceView.zoom = 1.0;
+  sliceView.panX = 0;
+  sliceView.panY = 0;
+  applySliceTransform();
+  syncSliceToolbarUI();
+}
+function setSliceZoom(next) {
+  sliceView.zoom = Math.max(SLICE_MIN_ZOOM, Math.min(SLICE_MAX_ZOOM, next));
+  applySliceTransform();
+  syncSliceToolbarUI();
+}
+function syncSliceToolbarUI() {
+  const btnCrop = document.getElementById("btnSliceCrop");
+  if (btnCrop) {
+    btnCrop.classList.toggle("on", sliceView.crop);
+    btnCrop.setAttribute("aria-pressed", sliceView.crop ? "true" : "false");
+    btnCrop.textContent = typeof t === "function"
+      ? t(sliceView.crop ? "sliceCropOn" : "sliceCropOff")
+      : (sliceView.crop ? "Phóng tầng này" : "Cả mô hình");
+  }
+  const btnRot = document.getElementById("btnSliceRotate");
+  if (btnRot) {
+    btnRot.classList.toggle("on", sliceView.rotated);
+    btnRot.setAttribute("aria-pressed", sliceView.rotated ? "true" : "false");
+  }
+  const btnMax2d = document.getElementById("btnMax2d");
+  if (btnMax2d) {
+    btnMax2d.classList.toggle("on", sliceView.fullscreen);
+    btnMax2d.textContent = sliceView.fullscreen ? "✕" : "⤢";
+    if (typeof t === "function") {
+      btnMax2d.setAttribute("aria-label", t(sliceView.fullscreen ? "sliceMaxExitAria" : "sliceMaxEnterAria"));
+      btnMax2d.title = t(sliceView.fullscreen ? "sliceMaxExitTitle" : "sliceMaxEnterTitle");
+    }
+  }
+  const btnZoomIn = document.getElementById("btnSliceZoomIn");
+  if (btnZoomIn) btnZoomIn.disabled = sliceView.zoom >= SLICE_MAX_ZOOM - 1e-6;
+  const btnZoomOut = document.getElementById("btnSliceZoomOut");
+  if (btnZoomOut) btnZoomOut.disabled = sliceView.zoom <= SLICE_MIN_ZOOM + 1e-6;
+  const btnFit = document.getElementById("btnSliceZoomFit");
+  if (btnFit && typeof t === "function") {
+    btnFit.textContent = Math.abs(sliceView.zoom - 1.0) > 0.02
+      ? `${Math.round(sliceView.zoom * 100)}%`
+      : t("sliceFit");
+  }
+  if (packedResult) {
+    const total = packedResult.layers || 1;
+    const cur = Math.min(total, Math.max(1, activeStep));
+    const fsLabel = document.getElementById("sliceFsLabel");
+    if (fsLabel && typeof t === "function") {
+      fsLabel.textContent = t("sliceFsLabel", { cur, layers: total });
+    }
+    const fsPrev = document.getElementById("btnFsPrevStep");
+    const fsNext = document.getElementById("btnFsNextStep");
+    if (fsPrev) fsPrev.disabled = cur <= 1;
+    if (fsNext) fsNext.disabled = cur >= total;
+  }
+}
+function setSliceFullscreen(open) {
+  const wrap = document.getElementById("sliceWrap");
+  if (!wrap) return;
+  const next = Boolean(open);
+  const wasOpen = sliceView.fullscreen;
+  sliceView.fullscreen = next;
+  wrap.classList.toggle("fullscreen", next);
+  if (next) {
+    sliceView.zoom = 1.0;
+    sliceView.panX = 0;
+    sliceView.panY = 0;
+  }
+  const vpCard = document.querySelector(".viewport-card");
+  const anyFs = next || Boolean(vpCard && vpCard.classList.contains("fullscreen"));
+  document.body.style.overflow = anyFs ? "hidden" : "";
+  applySliceTransform();
+  syncSliceToolbarUI();
+  if (wasOpen !== next && packedResult && !hasLinkFailure(packedResult)) {
+    drawSlice2D();
+    requestAnimationFrame(() => {
+      if (packedResult && !hasLinkFailure(packedResult)) drawSlice2D();
+    });
+  }
+}
 function resetPageZoom() {
   const ae = document.activeElement;
   if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && typeof ae.blur === "function") {
@@ -4819,6 +5165,7 @@ function renderStepPanel() {
   `;
   }).join("");
   drawSlice2D();
+  syncSliceToolbarUI();
 }
 function renderInventory() {
   const el = document.getElementById("invList");
@@ -4911,6 +5258,7 @@ function renderAllViews() {
   const linkError = hasLinkFailure(packedResult);
   if (linkError) {
     setViewportFullscreen(false);
+    setSliceFullscreen(false);
     const lv = payload.levels[activeLevelIdx] || payload.levels[0];
     fixPromptBox.value = buildFixPrompt(payload, lv, packedResult);
     invalidCard.classList.add("open");
@@ -5071,6 +5419,10 @@ document.getElementById("zoomLevelBadge").addEventListener("click", () => {
 });
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (sliceView.fullscreen) {
+      setSliceFullscreen(false);
+      return;
+    }
     const card = document.querySelector(".viewport-card");
     if (card && card.classList.contains("fullscreen")) setViewportFullscreen(false);
   }
@@ -5179,6 +5531,36 @@ document.getElementById("btnPrevStep").addEventListener("click", () => {
 });
 document.getElementById("btnNextStep").addEventListener("click", () => {
   showAllMode = false; activeStep = Math.min(packedResult.layers, activeStep + 1); renderStepPanel(); render3D(); saveAppState();
+});
+document.getElementById("btnFsPrevStep").addEventListener("click", () => {
+  showAllMode = false; activeStep = Math.max(1, activeStep - 1); renderStepPanel(); render3D(); saveAppState();
+});
+document.getElementById("btnFsNextStep").addEventListener("click", () => {
+  showAllMode = false; activeStep = Math.min(packedResult.layers, activeStep + 1); renderStepPanel(); render3D(); saveAppState();
+});
+document.getElementById("btnSliceCrop").addEventListener("click", () => {
+  sliceView.crop = !sliceView.crop;
+  if (sliceView.fullscreen) resetSlicePanZoom();
+  else syncSliceToolbarUI();
+  drawSlice2D();
+});
+document.getElementById("btnSliceRotate").addEventListener("click", () => {
+  sliceView.rotated = !sliceView.rotated;
+  if (sliceView.fullscreen) resetSlicePanZoom();
+  else syncSliceToolbarUI();
+  drawSlice2D();
+});
+document.getElementById("btnMax2d").addEventListener("click", () => {
+  setSliceFullscreen(!sliceView.fullscreen);
+});
+document.getElementById("btnSliceZoomIn").addEventListener("click", () => {
+  setSliceZoom(sliceView.zoom * 1.25);
+});
+document.getElementById("btnSliceZoomOut").addEventListener("click", () => {
+  setSliceZoom(sliceView.zoom / 1.25);
+});
+document.getElementById("btnSliceZoomFit").addEventListener("click", () => {
+  resetSlicePanZoom();
 });
 document.getElementById("stepSlider").addEventListener("input", (e) => {
   showAllMode = false; activeStep = Number(e.target.value); renderStepPanel(); render3D(); scheduleSaveState();
@@ -5298,7 +5680,85 @@ window.addEventListener("resize", () => {
   if (packedResult && hasLinkFailure(packedResult)) return;
   resizeCanvas3d();
   render3D();
+  if (sliceView.fullscreen || document.getElementById("tab-build").classList.contains("active")) {
+    drawSlice2D();
+  }
 });
+const sliceScrollEl = document.getElementById("sliceScroll");
+const sliceCanvasEl = document.getElementById("sliceCanvas");
+const slicePtrs = new Map();
+let sliceLastPinch = 0;
+let sliceLastTap = 0;
+if (sliceScrollEl && sliceCanvasEl) {
+  sliceScrollEl.addEventListener("pointerdown", (e) => {
+    if (!sliceView.fullscreen) {
+      if (e.target === sliceCanvasEl && e.pointerType !== "mouse") {
+        const now = Date.now();
+        if (now - sliceLastTap < 280) {
+          sliceLastTap = 0;
+          setSliceFullscreen(true);
+          return;
+        }
+        sliceLastTap = now;
+      }
+      return;
+    }
+    try { sliceScrollEl.setPointerCapture(e.pointerId); } catch (_) {}
+    slicePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (slicePtrs.size === 1) {
+      const now = Date.now();
+      if (now - sliceLastTap < 280) {
+        sliceLastTap = 0;
+        resetSlicePanZoom();
+        return;
+      }
+      sliceLastTap = now;
+    } else if (slicePtrs.size === 2) {
+      const [a, b] = [...slicePtrs.values()];
+      sliceLastPinch = Math.hypot(a.x - b.x, a.y - b.y);
+      sliceLastTap = 0;
+    }
+  });
+  sliceScrollEl.addEventListener("pointermove", (e) => {
+    if (!sliceView.fullscreen || !slicePtrs.has(e.pointerId)) return;
+    const prev = slicePtrs.get(e.pointerId);
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    slicePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (slicePtrs.size === 1) {
+      sliceView.panX += dx;
+      sliceView.panY += dy;
+      applySliceTransform();
+    } else if (slicePtrs.size === 2) {
+      const [a, b] = [...slicePtrs.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (sliceLastPinch > 0 && dist > 0) {
+        setSliceZoom(sliceView.zoom * (dist / sliceLastPinch));
+      }
+      sliceLastPinch = dist;
+    }
+  });
+  const endSlicePtr = (e) => {
+    slicePtrs.delete(e.pointerId);
+    if (slicePtrs.size < 2) sliceLastPinch = 0;
+  };
+  sliceScrollEl.addEventListener("pointerup", endSlicePtr);
+  sliceScrollEl.addEventListener("pointercancel", endSlicePtr);
+  sliceScrollEl.addEventListener("touchstart", (e) => {
+    if (sliceView.fullscreen && e.touches.length >= 2) e.preventDefault();
+  }, { passive: false });
+  sliceScrollEl.addEventListener("touchmove", (e) => {
+    if (sliceView.fullscreen) e.preventDefault();
+  }, { passive: false });
+  sliceScrollEl.addEventListener("wheel", (e) => {
+    if (!sliceView.fullscreen) return;
+    e.preventDefault();
+    setSliceZoom(sliceView.zoom * (e.deltaY > 0 ? 0.90 : 1.11));
+  }, { passive: false });
+  sliceCanvasEl.addEventListener("dblclick", () => {
+    if (!sliceView.fullscreen) setSliceFullscreen(true);
+    else resetSlicePanZoom();
+  });
+}
 const shouldResetStep = restoreInitialState();
 resizeCanvas3d();
 rebuildActiveLevel(shouldResetStep);

@@ -28,6 +28,114 @@ const cam = {
   vx: 0, vy: 0, autoSpin: false, explode: false, realColors: true
 };
 
+const SLICE_MIN_ZOOM = 0.5;
+const SLICE_MAX_ZOOM = 4.0;
+const sliceView = {
+  fullscreen: false,
+  crop: false,
+  rotated: false,
+  zoom: 1.0,
+  panX: 0,
+  panY: 0,
+  lastLayerKey: ""
+};
+
+function applySliceTransform() {
+  const stage = document.getElementById("sliceStage");
+  if (!stage) return;
+  if (sliceView.fullscreen) {
+    stage.style.transform = `translate(${sliceView.panX.toFixed(1)}px, ${sliceView.panY.toFixed(1)}px) scale(${sliceView.zoom.toFixed(3)})`;
+  } else {
+    stage.style.transform = "";
+  }
+}
+
+function resetSlicePanZoom() {
+  sliceView.zoom = 1.0;
+  sliceView.panX = 0;
+  sliceView.panY = 0;
+  applySliceTransform();
+  syncSliceToolbarUI();
+}
+
+function setSliceZoom(next) {
+  sliceView.zoom = Math.max(SLICE_MIN_ZOOM, Math.min(SLICE_MAX_ZOOM, next));
+  applySliceTransform();
+  syncSliceToolbarUI();
+}
+
+function syncSliceToolbarUI() {
+  const btnCrop = document.getElementById("btnSliceCrop");
+  if (btnCrop) {
+    btnCrop.classList.toggle("on", sliceView.crop);
+    btnCrop.setAttribute("aria-pressed", sliceView.crop ? "true" : "false");
+    btnCrop.textContent = typeof t === "function"
+      ? t(sliceView.crop ? "sliceCropOn" : "sliceCropOff")
+      : (sliceView.crop ? "Phóng tầng này" : "Cả mô hình");
+  }
+  const btnRot = document.getElementById("btnSliceRotate");
+  if (btnRot) {
+    btnRot.classList.toggle("on", sliceView.rotated);
+    btnRot.setAttribute("aria-pressed", sliceView.rotated ? "true" : "false");
+  }
+  const btnMax2d = document.getElementById("btnMax2d");
+  if (btnMax2d) {
+    btnMax2d.classList.toggle("on", sliceView.fullscreen);
+    btnMax2d.textContent = sliceView.fullscreen ? "✕" : "⤢";
+    if (typeof t === "function") {
+      btnMax2d.setAttribute("aria-label", t(sliceView.fullscreen ? "sliceMaxExitAria" : "sliceMaxEnterAria"));
+      btnMax2d.title = t(sliceView.fullscreen ? "sliceMaxExitTitle" : "sliceMaxEnterTitle");
+    }
+  }
+  const btnZoomIn = document.getElementById("btnSliceZoomIn");
+  if (btnZoomIn) btnZoomIn.disabled = sliceView.zoom >= SLICE_MAX_ZOOM - 1e-6;
+  const btnZoomOut = document.getElementById("btnSliceZoomOut");
+  if (btnZoomOut) btnZoomOut.disabled = sliceView.zoom <= SLICE_MIN_ZOOM + 1e-6;
+  const btnFit = document.getElementById("btnSliceZoomFit");
+  if (btnFit && typeof t === "function") {
+    btnFit.textContent = Math.abs(sliceView.zoom - 1.0) > 0.02
+      ? `${Math.round(sliceView.zoom * 100)}%`
+      : t("sliceFit");
+  }
+  if (packedResult) {
+    const total = packedResult.layers || 1;
+    const cur = Math.min(total, Math.max(1, activeStep));
+    const fsLabel = document.getElementById("sliceFsLabel");
+    if (fsLabel && typeof t === "function") {
+      fsLabel.textContent = t("sliceFsLabel", { cur, layers: total });
+    }
+    const fsPrev = document.getElementById("btnFsPrevStep");
+    const fsNext = document.getElementById("btnFsNextStep");
+    if (fsPrev) fsPrev.disabled = cur <= 1;
+    if (fsNext) fsNext.disabled = cur >= total;
+  }
+}
+
+function setSliceFullscreen(open) {
+  const wrap = document.getElementById("sliceWrap");
+  if (!wrap) return;
+  const next = Boolean(open);
+  const wasOpen = sliceView.fullscreen;
+  sliceView.fullscreen = next;
+  wrap.classList.toggle("fullscreen", next);
+  if (next) {
+    sliceView.zoom = 1.0;
+    sliceView.panX = 0;
+    sliceView.panY = 0;
+  }
+  const vpCard = document.querySelector(".viewport-card");
+  const anyFs = next || Boolean(vpCard && vpCard.classList.contains("fullscreen"));
+  document.body.style.overflow = anyFs ? "hidden" : "";
+  applySliceTransform();
+  syncSliceToolbarUI();
+  if (wasOpen !== next && packedResult && !hasLinkFailure(packedResult)) {
+    drawSlice2D();
+    requestAnimationFrame(() => {
+      if (packedResult && !hasLinkFailure(packedResult)) drawSlice2D();
+    });
+  }
+}
+
 function resetPageZoom() {
   const ae = document.activeElement;
   if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && typeof ae.blur === "function") {
@@ -303,6 +411,7 @@ function renderStepPanel() {
   `;
   }).join("");
   drawSlice2D();
+  syncSliceToolbarUI();
 }
 
 function renderInventory() {
@@ -400,6 +509,7 @@ function renderAllViews() {
 
   if (linkError) {
     setViewportFullscreen(false);
+    setSliceFullscreen(false);
     const lv = payload.levels[activeLevelIdx] || payload.levels[0];
     fixPromptBox.value = buildFixPrompt(payload, lv, packedResult);
     invalidCard.classList.add("open");
@@ -576,6 +686,10 @@ document.getElementById("zoomLevelBadge").addEventListener("click", () => {
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (sliceView.fullscreen) {
+      setSliceFullscreen(false);
+      return;
+    }
     const card = document.querySelector(".viewport-card");
     if (card && card.classList.contains("fullscreen")) setViewportFullscreen(false);
   }
@@ -690,6 +804,36 @@ document.getElementById("btnPrevStep").addEventListener("click", () => {
 });
 document.getElementById("btnNextStep").addEventListener("click", () => {
   showAllMode = false; activeStep = Math.min(packedResult.layers, activeStep + 1); renderStepPanel(); render3D(); saveAppState();
+});
+document.getElementById("btnFsPrevStep").addEventListener("click", () => {
+  showAllMode = false; activeStep = Math.max(1, activeStep - 1); renderStepPanel(); render3D(); saveAppState();
+});
+document.getElementById("btnFsNextStep").addEventListener("click", () => {
+  showAllMode = false; activeStep = Math.min(packedResult.layers, activeStep + 1); renderStepPanel(); render3D(); saveAppState();
+});
+document.getElementById("btnSliceCrop").addEventListener("click", () => {
+  sliceView.crop = !sliceView.crop;
+  if (sliceView.fullscreen) resetSlicePanZoom();
+  else syncSliceToolbarUI();
+  drawSlice2D();
+});
+document.getElementById("btnSliceRotate").addEventListener("click", () => {
+  sliceView.rotated = !sliceView.rotated;
+  if (sliceView.fullscreen) resetSlicePanZoom();
+  else syncSliceToolbarUI();
+  drawSlice2D();
+});
+document.getElementById("btnMax2d").addEventListener("click", () => {
+  setSliceFullscreen(!sliceView.fullscreen);
+});
+document.getElementById("btnSliceZoomIn").addEventListener("click", () => {
+  setSliceZoom(sliceView.zoom * 1.25);
+});
+document.getElementById("btnSliceZoomOut").addEventListener("click", () => {
+  setSliceZoom(sliceView.zoom / 1.25);
+});
+document.getElementById("btnSliceZoomFit").addEventListener("click", () => {
+  resetSlicePanZoom();
 });
 document.getElementById("stepSlider").addEventListener("input", (e) => {
   showAllMode = false; activeStep = Number(e.target.value); renderStepPanel(); render3D(); scheduleSaveState();
@@ -812,7 +956,87 @@ window.addEventListener("resize", () => {
   if (packedResult && hasLinkFailure(packedResult)) return;
   resizeCanvas3d();
   render3D();
+  if (sliceView.fullscreen || document.getElementById("tab-build").classList.contains("active")) {
+    drawSlice2D();
+  }
 });
+
+// Interactive 2D slice gestures (double-tap fullscreen + fullscreen pinch-zoom/pan)
+const sliceScrollEl = document.getElementById("sliceScroll");
+const sliceCanvasEl = document.getElementById("sliceCanvas");
+const slicePtrs = new Map();
+let sliceLastPinch = 0;
+let sliceLastTap = 0;
+if (sliceScrollEl && sliceCanvasEl) {
+  sliceScrollEl.addEventListener("pointerdown", (e) => {
+    if (!sliceView.fullscreen) {
+      if (e.target === sliceCanvasEl && e.pointerType !== "mouse") {
+        const now = Date.now();
+        if (now - sliceLastTap < 280) {
+          sliceLastTap = 0;
+          setSliceFullscreen(true);
+          return;
+        }
+        sliceLastTap = now;
+      }
+      return;
+    }
+    try { sliceScrollEl.setPointerCapture(e.pointerId); } catch (_) {}
+    slicePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (slicePtrs.size === 1) {
+      const now = Date.now();
+      if (now - sliceLastTap < 280) {
+        sliceLastTap = 0;
+        resetSlicePanZoom();
+        return;
+      }
+      sliceLastTap = now;
+    } else if (slicePtrs.size === 2) {
+      const [a, b] = [...slicePtrs.values()];
+      sliceLastPinch = Math.hypot(a.x - b.x, a.y - b.y);
+      sliceLastTap = 0;
+    }
+  });
+  sliceScrollEl.addEventListener("pointermove", (e) => {
+    if (!sliceView.fullscreen || !slicePtrs.has(e.pointerId)) return;
+    const prev = slicePtrs.get(e.pointerId);
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    slicePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (slicePtrs.size === 1) {
+      sliceView.panX += dx;
+      sliceView.panY += dy;
+      applySliceTransform();
+    } else if (slicePtrs.size === 2) {
+      const [a, b] = [...slicePtrs.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (sliceLastPinch > 0 && dist > 0) {
+        setSliceZoom(sliceView.zoom * (dist / sliceLastPinch));
+      }
+      sliceLastPinch = dist;
+    }
+  });
+  const endSlicePtr = (e) => {
+    slicePtrs.delete(e.pointerId);
+    if (slicePtrs.size < 2) sliceLastPinch = 0;
+  };
+  sliceScrollEl.addEventListener("pointerup", endSlicePtr);
+  sliceScrollEl.addEventListener("pointercancel", endSlicePtr);
+  sliceScrollEl.addEventListener("touchstart", (e) => {
+    if (sliceView.fullscreen && e.touches.length >= 2) e.preventDefault();
+  }, { passive: false });
+  sliceScrollEl.addEventListener("touchmove", (e) => {
+    if (sliceView.fullscreen) e.preventDefault();
+  }, { passive: false });
+  sliceScrollEl.addEventListener("wheel", (e) => {
+    if (!sliceView.fullscreen) return;
+    e.preventDefault();
+    setSliceZoom(sliceView.zoom * (e.deltaY > 0 ? 0.90 : 1.11));
+  }, { passive: false });
+  sliceCanvasEl.addEventListener("dblclick", () => {
+    if (!sliceView.fullscreen) setSliceFullscreen(true);
+    else resetSlicePanZoom();
+  });
+}
 const shouldResetStep = restoreInitialState();
 resizeCanvas3d();
 rebuildActiveLevel(shouldResetStep);

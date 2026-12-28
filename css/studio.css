@@ -316,14 +316,82 @@
     background: #fef3c7; border: 1px solid rgba(217,119,6,.35); color: #92400e;
   }
   .slice-wrap {
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    overflow-x: auto;
-    background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; padding: 10px; margin-top: 10px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; padding: 8px; margin-top: 10px;
   }
-  #sliceCanvas { max-width: 100%; height: auto; display: block; border-radius: 6px; }
+  .slice-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    width: 100%;
+  }
+  .slice-tool-group {
+    display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  }
+  .slice-zoom-group { display: none; }
+  .slice-tool-btn {
+    min-height: 36px; padding: 6px 10px; border-radius: 9px;
+    border: 1px solid #cbd5e1; background: #ffffff; color: var(--text);
+    font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05);
+  }
+  .slice-tool-btn.on {
+    background: #e0f2fe; border-color: var(--accent); color: #0369a1;
+  }
+  .slice-tool-btn.icon {
+    min-width: 36px; padding: 6px 8px; font-size: 16px; line-height: 1;
+  }
+  .slice-tool-btn.max-btn {
+    min-width: 36px; padding: 6px 10px; font-size: 15px; line-height: 1; margin-left: auto;
+  }
+  .slice-tool-btn.max-btn.on {
+    background: #0f172a; border-color: #0f172a; color: #ffffff;
+  }
+  .slice-tool-btn:disabled {
+    opacity: 0.4; cursor: not-allowed;
+  }
+  .slice-scroll {
+    width: 100%; max-height: 360px; overflow: auto; -webkit-overflow-scrolling: touch;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;
+    display: flex; align-items: flex-start; justify-content: flex-start;
+  }
+  .slice-stage {
+    margin: auto; display: inline-flex; align-items: center; justify-content: center;
+    transform-origin: center center; will-change: transform;
+  }
+  #sliceCanvas { max-width: none; height: auto; display: block; border-radius: 6px; }
   .slice-legend {
-    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    display: flex; gap: 10px 12px; flex-wrap: wrap; justify-content: center;
     font-size: 11px; color: var(--muted);
+  }
+  .slice-fs-nav { display: none; }
+  .slice-wrap.fullscreen {
+    position: fixed; inset: 0; z-index: 9998;
+    width: 100vw; height: 100vh; height: 100dvh;
+    margin: 0; border: 0; border-radius: 0;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    background: #f8fafc; gap: 8px;
+  }
+  .slice-wrap.fullscreen .slice-zoom-group { display: inline-flex; }
+  .slice-wrap.fullscreen .slice-scroll {
+    flex: 1 1 auto; max-height: none; min-height: 0;
+    overflow: hidden; touch-action: none;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none; -webkit-user-select: none;
+  }
+  .slice-wrap.fullscreen #sliceCanvas { cursor: grab; touch-action: none; }
+  .slice-wrap.fullscreen #sliceCanvas:active { cursor: grabbing; }
+  .slice-wrap.fullscreen .slice-fs-nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-top: 2px; flex-shrink: 0;
+  }
+  .slice-wrap.fullscreen .slice-fs-nav .step-btn {
+    min-height: 42px; min-width: 96px; font-size: 13.5px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #ffffff;
+  }
+  .slice-fs-label {
+    font-size: 13.5px; font-weight: 800; color: var(--text);
+    text-align: center; flex: 1; white-space: nowrap;
   }
   .slice-legend span { display: inline-flex; align-items: center; gap: 5px; }
   .leg-solid { width: 14px; height: 10px; border: 2px solid #0f172a; border-radius: 2px; background: #e2e8f0; display: inline-block; }
