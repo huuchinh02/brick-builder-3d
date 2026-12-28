@@ -1059,17 +1059,15 @@ function drawSlice2D() {
     const rawW = (scrollEl && scrollEl.clientWidth > 0)
       ? scrollEl.clientWidth
       : ((wrapEl && wrapEl.clientWidth > 0) ? wrapEl.clientWidth - 18 : winW - 44);
-    availW = Math.max(240, rawW - 4);
-    availH = Math.max(220, Math.min(340, winH * 0.44));
+    availW = Math.max(220, rawW - 4);
+    availH = Math.max(240, Math.min(460, winH * 0.56));
   }
 
-  const minCell = sv.fullscreen ? (isMobile ? 16 : 14) : (isMobile ? 22 : 16);
+  const minCell = sv.fullscreen ? (isMobile ? 14 : 12) : 8;
   const maxCell = sv.fullscreen ? 52 : 40;
   const fitW = Math.floor((availW - padLeft - padRight) / Math.max(dispCols, 4));
   const fitH = Math.floor((availH - padTop - padBottom) / Math.max(dispRows, 3));
-  const cell = sv.fullscreen
-    ? Math.max(minCell, Math.min(maxCell, fitW, fitH))
-    : Math.max(minCell, Math.min(maxCell, Math.min(fitW, Math.max(fitH, minCell))));
+  const cell = Math.max(minCell, Math.min(maxCell, fitW, fitH));
 
   const cssW = dispCols * cell + padLeft + padRight;
   const cssH = dispRows * cell + padTop + padBottom;
@@ -1341,40 +1339,17 @@ function drawSlice2D() {
       }
     }
 
-    const brR = Math.max(7.5, Math.min(10.5, cell * 0.34));
+    const brR = Math.max(cell <= 12 ? 5.5 : 7.5, Math.min(10.5, cell * 0.34));
     const cx = r.x + r.w / 2;
     const cy = r.y + r.h / 2;
     ctx.fillStyle = isDetached ? "#dc2626" : "#0f172a";
     ctx.beginPath(); ctx.arc(cx, cy, brR, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = brR < 7 ? 1.1 : 1.4; ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    ctx.font = `bold ${brR >= 9.5 ? 11 : 10}px sans-serif`;
+    ctx.font = `bold ${brR >= 9.5 ? 11 : (brR < 7 ? 8.5 : 10)}px sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(String(idx + 1), cx, cy);
   });
 
   if (canClip) ctx.restore();
-
-  // Auto-center scroll container onto curBricks when changing layer/mode in normal view
-  const layerKey = `${typeof activeLevelIdx !== "undefined" ? activeLevelIdx : 0}:${typeof activeVariant !== "undefined" ? activeVariant : "A"}:${z}:${sv.crop ? 1 : 0}:${sv.rotated ? 1 : 0}:${sv.fullscreen ? 1 : 0}`;
-  if (layerKey !== sv.lastLayerKey) {
-    sv.lastLayerKey = layerKey;
-    if (!sv.fullscreen && scrollEl && curBricks.length > 0 && scrollEl.clientWidth > 0) {
-      if (cssW > scrollEl.clientWidth || cssH > scrollEl.clientHeight) {
-        let sumX = 0, sumY = 0;
-        for (const br of curBricks) {
-          const r = mapRect(br.x, br.y, br.x + br.w, br.y + br.d);
-          sumX += r.x + r.w / 2;
-          sumY += r.y + r.h / 2;
-        }
-        const avgX = sumX / curBricks.length;
-        const avgY = sumY / curBricks.length;
-        scrollEl.scrollLeft = Math.max(0, Math.round(avgX - scrollEl.clientWidth / 2));
-        scrollEl.scrollTop = Math.max(0, Math.round(avgY - scrollEl.clientHeight / 2));
-      } else {
-        scrollEl.scrollLeft = 0;
-        scrollEl.scrollTop = 0;
-      }
-    }
-  }
 }

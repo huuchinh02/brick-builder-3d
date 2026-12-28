@@ -2,6 +2,16 @@
 
 All notable changes to `brick-builder-3d` are documented here.
 
+## [1.8.5] - 2026-12-29
+
+### Added
+- **2D slice mobile 9:16 experience (`drawSlice2D`, `.slice-wrap`):**
+  - Inline view scales dynamically to the full container width with `devicePixelRatio` sharpness (no horizontal/vertical scroll outside fullscreen).
+  - Fullscreen 2D overlay (`⤢` / double-tap / `Esc`) with pinch-to-zoom (2 fingers), drag-pan (1 finger), `−` / `Fit` / `＋` controls, and thumb-zone layer navigation (`← Prev` · `Layer X/N` · `Next →`).
+  - Smart Crop (`Focus layer` / `Full model`) framing `curBricks` + 2-cell margin while preserving `z - 1` and `< z - 1` projections.
+  - `↻ Rotate 90°` toggle swapping `X ↔ Y` axes synchronously across grid, axis labels, deeper projections, `chassis-2x6` axles/wheels, `curBricks`, and `#idx` badges.
+  - Full VI/EN `i18n` labels for all new 2D slice controls.
+
 ## [1.8.4] - 2026-12-29
 
 ### Added

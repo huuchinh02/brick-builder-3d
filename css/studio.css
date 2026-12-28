@@ -350,15 +350,16 @@
     opacity: 0.4; cursor: not-allowed;
   }
   .slice-scroll {
-    width: 100%; max-height: 360px; overflow: auto; -webkit-overflow-scrolling: touch;
+    width: 100%; overflow: hidden;
     background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;
-    display: flex; align-items: flex-start; justify-content: flex-start;
+    display: flex; align-items: center; justify-content: center;
   }
   .slice-stage {
     margin: auto; display: inline-flex; align-items: center; justify-content: center;
+    max-width: 100%;
     transform-origin: center center; will-change: transform;
   }
-  #sliceCanvas { max-width: none; height: auto; display: block; border-radius: 6px; }
+  #sliceCanvas { max-width: 100%; height: auto; display: block; border-radius: 6px; }
   .slice-legend {
     display: flex; gap: 10px 12px; flex-wrap: wrap; justify-content: center;
     font-size: 11px; color: var(--muted);
@@ -378,7 +379,8 @@
     display: flex; align-items: center; justify-content: center;
     user-select: none; -webkit-user-select: none;
   }
-  .slice-wrap.fullscreen #sliceCanvas { cursor: grab; touch-action: none; }
+  .slice-wrap.fullscreen .slice-stage { max-width: none; }
+  .slice-wrap.fullscreen #sliceCanvas { max-width: none; cursor: grab; touch-action: none; }
   .slice-wrap.fullscreen #sliceCanvas:active { cursor: grabbing; }
   .slice-wrap.fullscreen .slice-fs-nav {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;

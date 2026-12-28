@@ -4,7 +4,7 @@
 
 **Offline 3D DUPLO-style brick viewer, structural packer & dual-colorway build guide — zero dependencies, zero CDN.**
 
-[![Version](https://img.shields.io/badge/version-1.8.4-0284c7?style=flat-square)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.8.5-0284c7?style=flat-square)](./CHANGELOG.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/huuchinh02/brick-builder-3d/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/huuchinh02/brick-builder-3d/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero%20CDN-64748b?style=flat-square)](#architecture)
